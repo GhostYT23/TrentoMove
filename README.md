@@ -24,10 +24,13 @@ Timetables do not require a realtime account. The optional BusOne integration is
 - `TransitCore/`: independent Swift package for GTFS parsing, SQLite storage, routing, timetable and realtime matching.
 - `Scripts/verify.sh`: runs package tests and, on macOS with Xcode, builds the app for the simulator. The same script is used by GitHub Actions.
 
-This project is not a published App Store release. See [verification notes](Docs/VERIFICA.md) for what has been tested and what still needs device or live-feed verification.
+This project is not a published App Store release. See [GitHub Actions](https://github.com/GhostYT23/TrentoMove/actions) for current build and test results, and [verification notes](Docs/VERIFICA.md) for historical results and what still needs device or live-feed testing.
 
-## Data and dependencies
+## Licensing and attribution
 
-The bundled timetable is from [Trentino Trasporti Open Data](https://www.trentinotrasporti.it/en/opendata), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app filters and indexes the data for Trento and derives itinerary views from it. See [data sources and attribution](Docs/FONTI.md) and [feed metadata](Docs/feed-audit.json).
+- **TrentoMove's original code and documentation:** [MIT](LICENSE).
+- **Bundled GTFS timetable:** Trentino Trasporti S.p.A., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app filters and indexes the feed for Trento and derives itinerary views from it.
+- **ZIPFoundation:** MIT, with its own [upstream copyright and licence notice](Docs/ZIPFoundation-LICENSE.txt).
+- **BusOne realtime data:** optional and subject to the provider's [conditions](https://proxy.busone.app/trentino/), not covered by the project's MIT licence.
 
-Archive extraction uses [ZIPFoundation](https://github.com/weichsel/ZIPFoundation); its [license](Docs/ZIPFoundation-LICENSE.txt) is included. This project is not affiliated with Trentino Trasporti or BusOne.
+See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and original sources, and [feed metadata](Docs/feed-audit.json) for the bundled version. TrentoMove is not affiliated with Trentino Trasporti or BusOne.
