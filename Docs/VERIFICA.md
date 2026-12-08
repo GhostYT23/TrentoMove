@@ -1,4 +1,8 @@
-# Verifica 0.4.4
+# Verifica
+
+Per lo stato aggiornato dei test e della build per simulatore, consulta [GitHub Actions](https://github.com/GhostYT23/TrentoMove/actions). Una build per simulatore non conferma l’installazione su iPhone o il funzionamento del feed in tempo reale.
+
+## Verifica storica della versione 0.4.4
 
 - Swift 6.0.3 su Linux: **80 test XCTest, 0 errori, 0 skip**, 5,682 secondi.
 - Otto regressioni aggiunte: precisione nonzero e assente nello storico BusOne, isolamento dal decoder generico, precisione malformata, avanzamento del solo orologio/header, NO_DATA/fermate saltate/departure/solo delay, anticipo/puntualità, cache della precisione.
