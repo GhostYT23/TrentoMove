@@ -1,0 +1,198 @@
+warning: you may be able to install sqlite3 using your system-packager:
+    apt-get install libsqlite3-dev
+[0/1] Planning build
+Building for debugging...
+[0/4] Write swift-version-133B66DC5D8DA35.txt
+[1/4] Write sources
+[4/5] Emitting module TransitCore
+[5/6] Compiling TransitCore Realtime.swift
+[6/7] Compiling TransitCore ArrivalHistory.swift
+[7/8] Compiling TransitCore ArrivalBoard.swift
+[9/17] Emitting module TransitCoreTests
+[10/18] Compiling TransitCoreTests ArrivalAndRailTests.swift
+[11/19] Compiling TransitCoreTests TimetableRealtimeTests.swift
+[12/20] Wrapping AST for TransitCore for debugging
+[13/20] Wrapping AST for TransitCoreTests for debugging
+[14/20] /workspace/scratch/d28f62880755/.transit-runtime/build/x86_64-unknown-linux-gnu/debug/TransitCorePackageDiscoveredTests.derived/all-discovered-tests.swift
+[15/21] Write sources
+[17/22] Emitting module TransitCorePackageDiscoveredTests
+[18/23] Compiling TransitCorePackageDiscoveredTests TransitCoreTests.swift
+[19/24] Compiling TransitCorePackageDiscoveredTests all-discovered-tests.swift
+[20/25] /workspace/scratch/d28f62880755/.transit-runtime/build/x86_64-unknown-linux-gnu/debug/TransitCorePackageTests.derived/runner.swift
+[21/26] Wrapping AST for TransitCorePackageDiscoveredTests for debugging
+[22/26] Write sources
+[24/27] Emitting module TransitCorePackageTests
+[25/28] Compiling TransitCorePackageTests runner.swift
+[26/28] Write Objects.LinkFileList
+[27/28] Linking TransitCorePackageTests.xctest
+Build complete! (4.08s)
+Test Suite 'All tests' started at 2026-11-13 23:19:28.592
+Test Suite 'debug.xctest' started at 2026-11-13 23:19:28.595
+Test Suite 'RoutingTests' started at 2026-11-13 23:19:28.595
+Test Case 'RoutingTests.testAdviceDoesNotInventBusForWalkingJourney' started at 2026-11-13 23:19:28.595
+Test Case 'RoutingTests.testAdviceDoesNotInventBusForWalkingJourney' passed (0.002 seconds)
+Test Case 'RoutingTests.testAdviceUsesWinningBoardingPointAndAccessTime' started at 2026-11-13 23:19:28.597
+Test Case 'RoutingTests.testAdviceUsesWinningBoardingPointAndAccessTime' passed (0.101 seconds)
+Test Case 'RoutingTests.testAfterMidnightPreviousServiceDay' started at 2026-11-13 23:19:28.698
+Test Case 'RoutingTests.testAfterMidnightPreviousServiceDay' passed (0.0 seconds)
+Test Case 'RoutingTests.testArrivalBoardDoesNotShowEarlyBusWhoseEstimatedArrivalHasPassed' started at 2026-11-13 23:19:28.699
+Test Case 'RoutingTests.testArrivalBoardDoesNotShowEarlyBusWhoseEstimatedArrivalHasPassed' passed (0.101 seconds)
+Test Case 'RoutingTests.testArrivalBoardFutureBrowsingIgnoresRealtime' started at 2026-11-13 23:19:28.800
+Test Case 'RoutingTests.testArrivalBoardFutureBrowsingIgnoresRealtime' passed (0.0 seconds)
+Test Case 'RoutingTests.testArrivalBoardKeepsFutureCancellationWithoutInventingPrediction' started at 2026-11-13 23:19:28.800
+Test Case 'RoutingTests.testArrivalBoardKeepsFutureCancellationWithoutInventingPrediction' passed (0.0 seconds)
+Test Case 'RoutingTests.testArrivalHistorySeparatesRepeatedStopAndServiceDateAndPrunes' started at 2026-11-13 23:19:28.800
+Test Case 'RoutingTests.testArrivalHistorySeparatesRepeatedStopAndServiceDateAndPrunes' passed (0.001 seconds)
+Test Case 'RoutingTests.testArrivalHistorySurvivesMissingFeedAndRejectsOlderCorrection' started at 2026-11-13 23:19:28.801
+Test Case 'RoutingTests.testArrivalHistorySurvivesMissingFeedAndRejectsOlderCorrection' passed (0.001 seconds)
+Test Case 'RoutingTests.testArrivalNeedsAbsoluteEventAndCannotUseDeparture' started at 2026-11-13 23:19:28.802
+Test Case 'RoutingTests.testArrivalNeedsAbsoluteEventAndCannotUseDeparture' passed (0.0 seconds)
+Test Case 'RoutingTests.testArriveBySelectsLatestDeparture' started at 2026-11-13 23:19:28.802
+Test Case 'RoutingTests.testArriveBySelectsLatestDeparture' passed (0.001 seconds)
+Test Case 'RoutingTests.testBusOneArrivalHistoryPreservesPrecisionAcrossMissingUpdates' started at 2026-11-13 23:19:28.803
+Test Case 'RoutingTests.testBusOneArrivalHistoryPreservesPrecisionAcrossMissingUpdates' passed (0.0 seconds)
+Test Case 'RoutingTests.testBusOneForecastCannotBecomeArrivalByClockOrHeaderAlone' started at 2026-11-13 23:19:28.803
+Test Case 'RoutingTests.testBusOneForecastCannotBecomeArrivalByClockOrHeaderAlone' passed (0.001 seconds)
+Test Case 'RoutingTests.testBusOneMalformedUncertaintyDoesNotConfirmAnArrival' started at 2026-11-13 23:19:28.804
+Test Case 'RoutingTests.testBusOneMalformedUncertaintyDoesNotConfirmAnArrival' passed (0.001 seconds)
+Test Case 'RoutingTests.testBusOneNoDataSkippedAndDepartureAreNeverArrivals' started at 2026-11-13 23:19:28.805
+Test Case 'RoutingTests.testBusOneNoDataSkippedAndDepartureAreNeverArrivals' passed (0.001 seconds)
+Test Case 'RoutingTests.testBusOneObservedArrivalAllowsUnspecifiedPrecisionWithoutTreatingItAsZero' started at 2026-11-13 23:19:28.805
+Test Case 'RoutingTests.testBusOneObservedArrivalAllowsUnspecifiedPrecisionWithoutTreatingItAsZero' passed (0.0 seconds)
+Test Case 'RoutingTests.testBusOneObservedArrivalRetainsMeasurementUncertainty' started at 2026-11-13 23:19:28.805
+Test Case 'RoutingTests.testBusOneObservedArrivalRetainsMeasurementUncertainty' passed (0.0 seconds)
+Test Case 'RoutingTests.testBusOneUncertainArrivalPreservesEarlyAndOnTimeStates' started at 2026-11-13 23:19:28.806
+Test Case 'RoutingTests.testBusOneUncertainArrivalPreservesEarlyAndOnTimeStates' passed (0.101 seconds)
+Test Case 'RoutingTests.testCSVQuotedAndMultiline' started at 2026-11-13 23:19:28.907
+Test Case 'RoutingTests.testCSVQuotedAndMultiline' passed (0.0 seconds)
+Test Case 'RoutingTests.testConfirmedArrivalHasExactDelayAndCorrectState' started at 2026-11-13 23:19:28.907
+Test Case 'RoutingTests.testConfirmedArrivalHasExactDelayAndCorrectState' passed (0.001 seconds)
+Test Case 'RoutingTests.testDSTAnchors' started at 2026-11-13 23:19:28.908
+Test Case 'RoutingTests.testDSTAnchors' passed (0.0 seconds)
+Test Case 'RoutingTests.testDirect' started at 2026-11-13 23:19:28.908
+Test Case 'RoutingTests.testDirect' passed (0.0 seconds)
+Test Case 'RoutingTests.testElapsedForecastNeverBecomesArrivalWithoutNewObservation' started at 2026-11-13 23:19:28.909
+Test Case 'RoutingTests.testElapsedForecastNeverBecomesArrivalWithoutNewObservation' passed (0.001 seconds)
+Test Case 'RoutingTests.testExpiredFeed' started at 2026-11-13 23:19:28.909
+Test Case 'RoutingTests.testExpiredFeed' passed (0.0 seconds)
+Test Case 'RoutingTests.testExplicitStopDoesNotMergeOppositePalinas' started at 2026-11-13 23:19:28.909
+Test Case 'RoutingTests.testExplicitStopDoesNotMergeOppositePalinas' passed (0.0 seconds)
+Test Case 'RoutingTests.testFartherStopWins' started at 2026-11-13 23:19:28.909
+Test Case 'RoutingTests.testFartherStopWins' passed (0.0 seconds)
+Test Case 'RoutingTests.testForbiddenTransfer' started at 2026-11-13 23:19:28.910
+Test Case 'RoutingTests.testForbiddenTransfer' passed (0.0 seconds)
+Test Case 'RoutingTests.testFutureArrivalCannotBeConfirmedByFutureTimestampTolerance' started at 2026-11-13 23:19:28.910
+Test Case 'RoutingTests.testFutureArrivalCannotBeConfirmedByFutureTimestampTolerance' passed (0.0 seconds)
+Test Case 'RoutingTests.testGenericFeedDoesNotInheritBusOneHistoryContract' started at 2026-11-13 23:19:28.910
+Test Case 'RoutingTests.testGenericFeedDoesNotInheritBusOneHistoryContract' passed (0.001 seconds)
+Test Case 'RoutingTests.testIdentityIndexAgainstOfficialStaticFeed' started at 2026-11-13 23:19:28.911
+Test Case 'RoutingTests.testIdentityIndexAgainstOfficialStaticFeed' passed (2.288 seconds)
+Test Case 'RoutingTests.testImpossibleConnection' started at 2026-11-13 23:19:31.199
+Test Case 'RoutingTests.testImpossibleConnection' passed (0.0 seconds)
+Test Case 'RoutingTests.testLiveArrivalBoardKeepsLateBusAfterTheoreticalTimeAndOrdersByEstimate' started at 2026-11-13 23:19:31.200
+Test Case 'RoutingTests.testLiveArrivalBoardKeepsLateBusAfterTheoreticalTimeAndOrdersByEstimate' passed (0.0 seconds)
+Test Case 'RoutingTests.testMinimumTransferTime' started at 2026-11-13 23:19:31.200
+Test Case 'RoutingTests.testMinimumTransferTime' passed (0.0 seconds)
+Test Case 'RoutingTests.testMovingMarkerIsBetweenStopsAndStoppedMarkerIsOnNode' started at 2026-11-13 23:19:31.200
+Test Case 'RoutingTests.testMovingMarkerIsBetweenStopsAndStoppedMarkerIsOnNode' passed (0.0 seconds)
+Test Case 'RoutingTests.testNamespacedRealtimeIdentityRequiresExactWholeTimetable' started at 2026-11-13 23:19:31.201
+Test Case 'RoutingTests.testNamespacedRealtimeIdentityRequiresExactWholeTimetable' passed (0.001 seconds)
+Test Case 'RoutingTests.testNearbyCandidatesIncludeMoreThanEightAndRespectRadius' started at 2026-11-13 23:19:31.202
+Test Case 'RoutingTests.testNearbyCandidatesIncludeMoreThanEightAndRespectRadius' passed (0.0 seconds)
+Test Case 'RoutingTests.testNoPickupOrDropOff' started at 2026-11-13 23:19:31.202
+Test Case 'RoutingTests.testNoPickupOrDropOff' passed (0.0 seconds)
+Test Case 'RoutingTests.testNullRealtime' started at 2026-11-13 23:19:31.203
+Test Case 'RoutingTests.testNullRealtime' passed (0.0 seconds)
+Test Case 'RoutingTests.testOfficialCSVLiteralQuotesAndBOM' started at 2026-11-13 23:19:31.203
+Test Case 'RoutingTests.testOfficialCSVLiteralQuotesAndBOM' passed (0.0 seconds)
+Test Case 'RoutingTests.testOvertakingTrip' started at 2026-11-13 23:19:31.203
+Test Case 'RoutingTests.testOvertakingTrip' passed (0.0 seconds)
+Test Case 'RoutingTests.testPositionDeletedDuplicateCancelledAndUnknownStatesStayDark' started at 2026-11-13 23:19:31.203
+Test Case 'RoutingTests.testPositionDeletedDuplicateCancelledAndUnknownStatesStayDark' passed (0.001 seconds)
+Test Case 'RoutingTests.testPositionMapsRemoteStopAndSequenceBeforeHighlighting' started at 2026-11-13 23:19:31.205
+Test Case 'RoutingTests.testPositionMapsRemoteStopAndSequenceBeforeHighlighting' passed (0.0 seconds)
+Test Case 'RoutingTests.testPositionMissingDataNeverFallsBackToSchedule' started at 2026-11-13 23:19:31.205
+Test Case 'RoutingTests.testPositionMissingDataNeverFallsBackToSchedule' passed (0.0 seconds)
+Test Case 'RoutingTests.testPositionNumericSnakeCaseAndDefaultStatus' started at 2026-11-13 23:19:31.205
+Test Case 'RoutingTests.testPositionNumericSnakeCaseAndDefaultStatus' passed (0.0 seconds)
+Test Case 'RoutingTests.testPositionRepeatedStopsNeedUnambiguousIdentity' started at 2026-11-13 23:19:31.206
+Test Case 'RoutingTests.testPositionRepeatedStopsNeedUnambiguousIdentity' passed (0.001 seconds)
+Test Case 'RoutingTests.testPositionStaleOrFutureObservationAndHeaderStayDark' started at 2026-11-13 23:19:31.206
+Test Case 'RoutingTests.testPositionStaleOrFutureObservationAndHeaderStayDark' passed (0.001 seconds)
+Test Case 'RoutingTests.testPositionStoppedAndNextStopStates' started at 2026-11-13 23:19:31.207
+Test Case 'RoutingTests.testPositionStoppedAndNextStopStates' passed (0.001 seconds)
+Test Case 'RoutingTests.testPositionWithoutSequenceDoesNotClaimStoppedAt' started at 2026-11-13 23:19:31.208
+Test Case 'RoutingTests.testPositionWithoutSequenceDoesNotClaimStoppedAt' passed (0.001 seconds)
+Test Case 'RoutingTests.testPositionWrongTripDayAndRouteStayDark' started at 2026-11-13 23:19:31.209
+Test Case 'RoutingTests.testPositionWrongTripDayAndRouteStayDark' passed (0.001 seconds)
+Test Case 'RoutingTests.testRailEmptySingleAndTwoStopEndpoints' started at 2026-11-13 23:19:31.209
+Test Case 'RoutingTests.testRailEmptySingleAndTwoStopEndpoints' passed (0.0 seconds)
+Test Case 'RoutingTests.testRailPassesThroughAllNodesWithUnequalRowHeights' started at 2026-11-13 23:19:31.210
+Test Case 'RoutingTests.testRailPassesThroughAllNodesWithUnequalRowHeights' passed (0.0 seconds)
+Test Case 'RoutingTests.testRealFeedWhenProvided' started at 2026-11-13 23:19:31.210
+Real feed: 25 routes 615 stops 2862 trips; journey 1560.0
+Test Case 'RoutingTests.testRealFeedWhenProvided' passed (1.793 seconds)
+Test Case 'RoutingTests.testRealPonteLodovicoBoardingDirections' started at 2026-11-13 23:19:33.003
+Test Case 'RoutingTests.testRealPonteLodovicoBoardingDirections' passed (1.152 seconds)
+Test Case 'RoutingTests.testRealtimeCancellationSkippedStopAndSnakeCase' started at 2026-11-13 23:19:34.155
+Test Case 'RoutingTests.testRealtimeCancellationSkippedStopAndSnakeCase' passed (0.001 seconds)
+Test Case 'RoutingTests.testRealtimeMissingDelayAndNoDataNeverBecomeOnTime' started at 2026-11-13 23:19:34.156
+Test Case 'RoutingTests.testRealtimeMissingDelayAndNoDataNeverBecomeOnTime' passed (0.001 seconds)
+Test Case 'RoutingTests.testRealtimeOldObservationWithFreshFeedIsStale' started at 2026-11-13 23:19:34.157
+Test Case 'RoutingTests.testRealtimeOldObservationWithFreshFeedIsStale' passed (0.001 seconds)
+Test Case 'RoutingTests.testRealtimeWrongTripDayAndStopAreNotApplied' started at 2026-11-13 23:19:34.158
+Test Case 'RoutingTests.testRealtimeWrongTripDayAndStopAreNotApplied' passed (0.001 seconds)
+Test Case 'RoutingTests.testRealtimeZeroNegativeAndPositiveDelays' started at 2026-11-13 23:19:34.158
+Test Case 'RoutingTests.testRealtimeZeroNegativeAndPositiveDelays' passed (0.001 seconds)
+Test Case 'RoutingTests.testRemovedService' started at 2026-11-13 23:19:34.159
+Test Case 'RoutingTests.testRemovedService' passed (0.0 seconds)
+Test Case 'RoutingTests.testSQLiteRoundtripAndReplacement' started at 2026-11-13 23:19:34.160
+Test Case 'RoutingTests.testSQLiteRoundtripAndReplacement' passed (0.004 seconds)
+Test Case 'RoutingTests.testSameNameStopsKeepOppositeDirections' started at 2026-11-13 23:19:34.164
+Test Case 'RoutingTests.testSameNameStopsKeepOppositeDirections' passed (0.0 seconds)
+Test Case 'RoutingTests.testSamePalinaCanHaveDifferentNextStops' started at 2026-11-13 23:19:34.164
+Test Case 'RoutingTests.testSamePalinaCanHaveDifferentNextStops' passed (0.0 seconds)
+Test Case 'RoutingTests.testSelectionArriveByPrefersLatestDeparture' started at 2026-11-13 23:19:34.164
+Test Case 'RoutingTests.testSelectionArriveByPrefersLatestDeparture' passed (0.001 seconds)
+Test Case 'RoutingTests.testSelectionDrops1165MinuteJourneyAndKeepsFeasibleThird' started at 2026-11-13 23:19:34.165
+Test Case 'RoutingTests.testSelectionDrops1165MinuteJourneyAndKeepsFeasibleThird' passed (0.101 seconds)
+Test Case 'RoutingTests.testSelectionRejectsLongConnectionDespiteShortBusLegs' started at 2026-11-13 23:19:34.266
+Test Case 'RoutingTests.testSelectionRejectsLongConnectionDespiteShortBusLegs' passed (0.0 seconds)
+Test Case 'RoutingTests.testSkippedUpdateClearsPreviouslyConfirmedArrival' started at 2026-11-13 23:19:34.266
+Test Case 'RoutingTests.testSkippedUpdateClearsPreviouslyConfirmedArrival' passed (0.001 seconds)
+Test Case 'RoutingTests.testStaleOrInconsistentTimestampCannotConfirmArrival' started at 2026-11-13 23:19:34.267
+Test Case 'RoutingTests.testStaleOrInconsistentTimestampCannotConfirmArrival' passed (0.0 seconds)
+Test Case 'RoutingTests.testStreamingCSVQuotesBOMAndChunkBoundaries' started at 2026-11-13 23:19:34.267
+Test Case 'RoutingTests.testStreamingCSVQuotesBOMAndChunkBoundaries' passed (0.004 seconds)
+Test Case 'RoutingTests.testSundayAndException' started at 2026-11-13 23:19:34.271
+Test Case 'RoutingTests.testSundayAndException' passed (0.001 seconds)
+Test Case 'RoutingTests.testTerminalAndNoPickupDoNotAdvertiseBoardingDirection' started at 2026-11-13 23:19:34.272
+Test Case 'RoutingTests.testTerminalAndNoPickupDoNotAdvertiseBoardingDirection' passed (0.0 seconds)
+Test Case 'RoutingTests.testTimetableExcludesRemovedServiceAndRetainsOngoingRun' started at 2026-11-13 23:19:34.272
+Test Case 'RoutingTests.testTimetableExcludesRemovedServiceAndRetainsOngoingRun' passed (0.0 seconds)
+Test Case 'RoutingTests.testTimetableMidnightAndRepeatedStopOccurrence' started at 2026-11-13 23:19:34.272
+Test Case 'RoutingTests.testTimetableMidnightAndRepeatedStopOccurrence' passed (0.0 seconds)
+Test Case 'RoutingTests.testTransfer' started at 2026-11-13 23:19:34.272
+Test Case 'RoutingTests.testTransfer' passed (0.0 seconds)
+Test Case 'RoutingTests.testTwoChangesAndLimit' started at 2026-11-13 23:19:34.272
+Test Case 'RoutingTests.testTwoChangesAndLimit' passed (0.001 seconds)
+Test Case 'RoutingTests.testUnknownOrNonzeroUncertaintyDoesNotConfirmArrival' started at 2026-11-13 23:19:34.273
+Test Case 'RoutingTests.testUnknownOrNonzeroUncertaintyDoesNotConfirmArrival' passed (0.001 seconds)
+Test Case 'RoutingTests.testVariants' started at 2026-11-13 23:19:34.274
+Test Case 'RoutingTests.testVariants' passed (0.0 seconds)
+Test Case 'RoutingTests.testVerifiedPlannerRechecksWinnerAfterRealWalkMakesBusUnreachable' started at 2026-11-13 23:19:34.274
+Test Case 'RoutingTests.testVerifiedPlannerRechecksWinnerAfterRealWalkMakesBusUnreachable' passed (0.001 seconds)
+Test Case 'RoutingTests.testVerifiedPlannerRejectsUnverifiedWalkingProvider' started at 2026-11-13 23:19:34.275
+Test Case 'RoutingTests.testVerifiedPlannerRejectsUnverifiedWalkingProvider' passed (0.001 seconds)
+Test Case 'RoutingTests.testWalkingOnlyAndLimit' started at 2026-11-13 23:19:34.276
+Test Case 'RoutingTests.testWalkingOnlyAndLimit' passed (0.0 seconds)
+Test Case 'RoutingTests.testWalkingTransferAndBuffer' started at 2026-11-13 23:19:34.277
+Test Case 'RoutingTests.testWalkingTransferAndBuffer' passed (0.001 seconds)
+Test Case 'RoutingTests.testWrongDirection' started at 2026-11-13 23:19:34.277
+Test Case 'RoutingTests.testWrongDirection' passed (0.0 seconds)
+Test Suite 'RoutingTests' passed at 2026-11-13 23:19:34.278
+	 Executed 80 tests, with 0 failures (0 unexpected) in 5.682 (5.682) seconds
+Test Suite 'debug.xctest' passed at 2026-11-13 23:19:34.278
+	 Executed 80 tests, with 0 failures (0 unexpected) in 5.682 (5.682) seconds
+Test Suite 'All tests' passed at 2026-11-13 23:19:34.278
+	 Executed 80 tests, with 0 failures (0 unexpected) in 5.682 (5.682) seconds

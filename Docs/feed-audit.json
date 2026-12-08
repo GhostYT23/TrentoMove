@@ -1,0 +1,248 @@
+{
+  "verified_on": "2026-10-27",
+  "source": "https://www.trentinotrasporti.it/opendata/google_transit_urbano_tte.zip",
+  "sha256": "e949513b7eb42ddf4af4294cfa420a3ec5a110853c42fbe408a516bc24ebff9b",
+  "feed_info": {
+    "feed_publisher_name": "Trentino trasporti S.p.A.",
+    "feed_publisher_url": "http://www.trentinotrasporti.it/",
+    "feed_lang": "it",
+    "feed_start_date": "20260910",
+    "feed_end_date": "20270608",
+    "feed_version": "20260930190904.696",
+    "feed_contact_email": "info@trentinotrasporti.it"
+  },
+  "all_routes": 44,
+  "trento_routes": 25,
+  "trento_stops": 615,
+  "trento_trips": 2862,
+  "trento_stop_times": 70178,
+  "trips_without_shape": 0,
+  "routes": [
+    {
+      "route_id": "396",
+      "agency_id": "12",
+      "route_short_name": "3",
+      "route_long_name": "Cortesano Gardolo P.Dante Villazzano 3",
+      "route_type": "3",
+      "route_color": "C52720",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "400",
+      "agency_id": "12",
+      "route_short_name": "5",
+      "route_long_name": "Piazza Dante P.Fiera Povo Oltrecastello",
+      "route_type": "3",
+      "route_color": "F5C500",
+      "route_text_color": "000000"
+    },
+    {
+      "route_id": "402",
+      "agency_id": "12",
+      "route_short_name": "7",
+      "route_long_name": "Canova Melta Piazza Dante Gocciadoro",
+      "route_type": "3",
+      "route_color": "0A9B86",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "404",
+      "agency_id": "12",
+      "route_short_name": "8",
+      "route_long_name": "Centochiavi Piazza Dante Mattarello",
+      "route_type": "3",
+      "route_color": "52332A",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "406",
+      "agency_id": "12",
+      "route_short_name": "9",
+      "route_long_name": "P.Dante S.Donà Cognola Villamontagna",
+      "route_type": "3",
+      "route_color": "8B4E2B",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "408",
+      "agency_id": "12",
+      "route_short_name": "10",
+      "route_long_name": "P.Dante Martignano Cognola / Montevaccino",
+      "route_type": "3",
+      "route_color": "0A5543",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "425",
+      "agency_id": "12",
+      "route_short_name": "11",
+      "route_long_name": "Dogana Ftm Via Brennero Gardolo Spini",
+      "route_type": "3",
+      "route_color": "582E79",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "466",
+      "agency_id": "12",
+      "route_short_name": "13",
+      "route_long_name": "P.Dante Rosmini S.Rocco Povo Polo Soc.",
+      "route_type": "3",
+      "route_color": "BF6092",
+      "route_text_color": "000000"
+    },
+    {
+      "route_id": "478",
+      "agency_id": "12",
+      "route_short_name": "15",
+      "route_long_name": "Dogana Ftm Interporto Spini Di Gardolo",
+      "route_type": "3",
+      "route_color": "72E006",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "484",
+      "agency_id": "12",
+      "route_short_name": "16",
+      "route_long_name": "Centochiavi Martignano Cognola Povo",
+      "route_type": "3",
+      "route_color": "3564B1",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "533",
+      "agency_id": "12",
+      "route_short_name": "C",
+      "route_long_name": "Rsa \"S.Bart.\" \"Angeli Custodi\" Laste",
+      "route_type": "3",
+      "route_color": "000000",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "535",
+      "agency_id": "12",
+      "route_short_name": "5/",
+      "route_long_name": "P.Dante P.Fiera Università Mesiano Povo",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "536",
+      "agency_id": "12",
+      "route_short_name": "1",
+      "route_long_name": "Ospedale P.Dante Sopramonte",
+      "route_type": "3",
+      "route_color": "1D3F72",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "538",
+      "agency_id": "12",
+      "route_short_name": "2",
+      "route_long_name": "Piedic. Stazione Osp.S.Chiara Regione Piedic.",
+      "route_type": "3",
+      "route_color": "DB5826",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "539",
+      "agency_id": "12",
+      "route_short_name": "4",
+      "route_long_name": "Gardolo Roncafort Stazione V.Deg. Mad.Bianca",
+      "route_type": "3",
+      "route_color": "007BC3",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "541",
+      "agency_id": "12",
+      "route_short_name": "6",
+      "route_long_name": "Vela P.Dante Villazzano Grotta",
+      "route_type": "3",
+      "route_color": "70B442",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "568",
+      "agency_id": "12",
+      "route_short_name": "G",
+      "route_long_name": "Gardolo Gardolo Di Mezzo E Spini",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "570",
+      "agency_id": "12",
+      "route_short_name": "CM",
+      "route_long_name": "Povo Borino Celva Passo Cimirlo",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "615",
+      "agency_id": "12",
+      "route_short_name": "M",
+      "route_long_name": "Martignano Montevaccino",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "621",
+      "agency_id": "12",
+      "route_short_name": "N",
+      "route_long_name": "Zuffo Via Rosmini Italcementi",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "623",
+      "agency_id": "12",
+      "route_short_name": "19",
+      "route_long_name": "Stazione Buc M.Baldo Muse Regione",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    },
+    {
+      "route_id": "624",
+      "agency_id": "12",
+      "route_short_name": "12",
+      "route_long_name": "P.Dante V.Ghiaie Ravina Romagnano",
+      "route_type": "3",
+      "route_color": "95293B",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "626",
+      "agency_id": "12",
+      "route_short_name": "14",
+      "route_long_name": "P.Dante Via Sanseverino Belvedere",
+      "route_type": "3",
+      "route_color": "E490B0",
+      "route_text_color": "000000"
+    },
+    {
+      "route_id": "629",
+      "agency_id": "12",
+      "route_short_name": "17",
+      "route_long_name": "Dogana Ftm V.Bolzano Lavis Lavis Ftm",
+      "route_type": "3",
+      "route_color": "1F9ACF",
+      "route_text_color": "FFFFFF"
+    },
+    {
+      "route_id": "634",
+      "agency_id": "12",
+      "route_short_name": "18",
+      "route_long_name": "P.Dante Ospedale V.Fersina Lidorno",
+      "route_type": "3",
+      "route_color": "",
+      "route_text_color": ""
+    }
+  ],
+  "muoversi_probe_status": 401
+}

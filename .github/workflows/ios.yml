@@ -1,0 +1,9 @@
+name: Verify iOS and routing
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Routing tests and simulator build
+        run: bash Scripts/verify.sh
