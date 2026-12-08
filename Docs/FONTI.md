@@ -1,5 +1,7 @@
 # Fonti e osservazioni verificate
 
+Per licenze, attribuzioni e condizioni dei servizi esterni, vedi [Third-party notices](../THIRD_PARTY_NOTICES.md). Il presente documento conserva le osservazioni tecniche e storiche sui feed.
+
 Data della verifica: 27 ottobre 2026. Gli URL sono fonti consultate, non contratti di disponibilità futura.
 
 ## Trentino trasporti
