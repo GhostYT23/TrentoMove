@@ -8,6 +8,9 @@ public struct TripOccurrence: Identifiable, Hashable, Sendable {
     public var id: String { trip.id + "@" + serviceDate }
     public var departure: Date { anchor.addingTimeInterval(Double(trip.times.first?.departure ?? 0)) }
     public var arrival: Date { anchor.addingTimeInterval(Double(trip.times.last?.arrival ?? 0)) }
+    /// The public event at the origin is a departure, not an arrival.
+    public func isOrigin(_ time: StopTime) -> Bool { trip.times.first?.sequence == time.sequence }
+    public func displayTime(_ time: StopTime) -> Date { scheduled(time, departure: isOrigin(time)) }
     public func scheduled(_ time: StopTime, departure: Bool = false) -> Date {
         anchor.addingTimeInterval(Double(departure ? time.departure : time.arrival))
     }

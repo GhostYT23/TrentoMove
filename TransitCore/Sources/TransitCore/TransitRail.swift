@@ -22,7 +22,7 @@ public enum TransitRail {
         return points
     }
     /// The marker represents the reported segment; it is not a geographic interpolation.
-    public static func marker(nodes: [RailPoint], targetIndex: Int, stopped: Bool) -> RailPoint? {
+    public static func marker(nodes: [RailPoint], targetIndex: Int, stopped: Bool, fraction: Double? = nil) -> RailPoint? {
         guard nodes.indices.contains(targetIndex) else { return nil }
         if stopped { return nodes[targetIndex] }
         guard targetIndex > 0 else { return RailPoint(nodes[0].x, nodes[0].y - 18) }
@@ -31,7 +31,8 @@ public enum TransitRail {
               let to = polyline.firstIndex(of: nodes[targetIndex]), from < to else { return nil }
         let segment = Array(polyline[from...to])
         let lengths = zip(segment, segment.dropFirst()).map { hypot($1.x-$0.x, $1.y-$0.y) }
-        var distance = lengths.reduce(0,+) / 2
+        let progress = min(1, max(0, fraction ?? 0.5))
+        var distance = lengths.reduce(0,+) * progress
         for index in lengths.indices {
             let length = lengths[index]
             if distance <= length, length > 0 {

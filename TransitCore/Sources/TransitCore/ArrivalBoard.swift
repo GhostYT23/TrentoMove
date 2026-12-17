@@ -4,7 +4,7 @@ public struct BoardArrival: Identifiable, Sendable {
     public let departure: StopDeparture
     public let estimate: LiveEstimate?
     public var id: String { departure.id }
-    public var scheduled: Date { departure.occurrence.scheduled(departure.time) }
+    public var scheduled: Date { departure.occurrence.displayTime(departure.time) }
     public var expected: Date { estimate?.predicted ?? scheduled }
 }
 

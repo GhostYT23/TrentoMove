@@ -102,7 +102,7 @@ struct RunPreviewRow: View {
     private var shouldTrack: Bool { live && run.departure <= at.addingTimeInterval(3600) && run.arrival >= at.addingTimeInterval(-7200) }
     private var time: StopTime? {
         if live { return realtime.referenceStop(run, at: at) }
-        return run.trip.times.first { run.scheduled($0) >= at } ?? run.trip.times.first
+        return run.trip.times.first { run.displayTime($0) >= at } ?? run.trip.times.first
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -112,6 +112,9 @@ struct RunPreviewRow: View {
                 Spacer()
                 Text(run.departure, format: .dateTime.day().month())
             }.font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            if live, shouldTrack, let delay = realtime.tripDelay(run, at: at) {
+                TripDelayLabel(seconds: delay)
+            }
             if live, let last = realtime.latestArrival(run, at: at) {
                 Text("Ultimo passaggio a \(model.feed?.stops[last.time.stopID]?.name ?? last.time.stopID)")
                     .font(.caption).foregroundStyle(.secondary)
@@ -123,11 +126,21 @@ struct RunPreviewRow: View {
                 }
             } else if let time {
                 let estimate = live ? realtime.estimate(run, time, now: at) : nil
-                Text("Arrivo a \(model.feed?.stops[time.stopID]?.name ?? time.stopID)").font(.caption).foregroundStyle(.secondary)
-                TimetableSummary(scheduled: run.scheduled(time), estimate: estimate, fallback: live ? realtime.unavailableLabel : "Orario programmato")
+                let name = model.feed?.stops[time.stopID]?.name ?? time.stopID
+                Text(run.isOrigin(time) ? "Partenza da \(name)" : "Arrivo a \(name)").font(.caption).foregroundStyle(.secondary)
+                TimetableSummary(scheduled: run.displayTime(time), estimate: estimate, fallback: live ? realtime.unavailableLabel : "Orario programmato")
             }
         }.padding(.vertical, 8)
             .task(id: shouldTrack) { if shouldTrack { realtime.track(run) } }
+    }
+}
+
+struct TripDelayLabel: View {
+    let seconds: Int
+    var body: some View {
+        Text(LiveEstimate.tripDelayLabel(seconds))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(seconds > 0 ? Color.orange : (seconds < 0 ? Color.blue : Color.brand))
     }
 }
 
@@ -147,7 +160,7 @@ struct RealtimeNotice: View {
             }
             DisclosureGroup("Come leggere gli orari") {
                 Text("Teorico: orario ufficiale. Stimato: previsione della singola fermata. Verde: in orario; arancione: ritardo; blu: anticipo. “Arrivato alle” indica un arrivo confermato dal feed; sotto trovi lo scarto effettivo. Il trattino indica una stima assente o troppo vecchia.")
-                Text("Le previsioni non indicano una posizione GPS del mezzo. Il ritardo può cambiare fra una fermata e la successiva. Gli itinerari restano calcolati sugli orari programmati.")
+                Text("Il ritardo della corsa è lo scarto attuale indicato da BusOne. La previsione a una singola fermata può essere diversa. La posizione è simulata. Gli itinerari restano calcolati sugli orari programmati.")
             }.font(.caption).foregroundStyle(.secondary)
         }.padding(.vertical, 4)
     }
@@ -157,9 +170,10 @@ struct StopTimeStatusView: View {
     @EnvironmentObject private var realtime: RealtimeStore
     let run: TripOccurrence
     let time: StopTime
-    var departure = false
+    var departure: Bool?
     let now: Date
     var body: some View {
+        let departure = self.departure ?? run.isOrigin(time)
         let estimate = realtime.estimate(run, time, departure: departure, now: now)
         VStack(alignment: .leading, spacing: 8) {
             TimetableSummary(scheduled: run.scheduled(time, departure: departure), estimate: estimate, fallback: realtime.unavailableLabel)
@@ -184,7 +198,7 @@ struct TripTimetableView: View {
         return realtime.referenceStop(run, at: now)
     }
     var body: some View {
-        let progress = realtime.progress(run, at: now)
+        let progress = realtime.progress(run, at: now, feed: model.feed)
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -266,6 +280,7 @@ struct TripTimetableView: View {
                 let current = Date()
                 if run.departure <= current.addingTimeInterval(86400) && run.arrival >= current.addingTimeInterval(-7200) {
                     await realtime.refresh(feed: model.feed)
+                    await realtime.refreshPosition(for: run)
                 }
                 now = Date()
                 do { try await Task.sleep(for: .seconds(10)) } catch { return }
@@ -292,11 +307,15 @@ struct TripTimetableView: View {
                     Text(run.departure, format: .dateTime.weekday().day().month()).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if let delay = realtime.tripDelay(run, at: now) {
+                TripDelayLabel(seconds: delay)
+            }
             if let time = reference {
                 Divider()
-                Text("Orari a \(model.feed?.stops[time.stopID]?.name ?? time.stopID)").font(.subheadline)
+                let name = model.feed?.stops[time.stopID]?.name ?? time.stopID
+                Text(run.isOrigin(time) ? "Partenza da \(name)" : "Arrivo a \(name)").font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                TimetableSummary(scheduled: run.scheduled(time), estimate: realtime.estimate(run, time, now: now), fallback: realtime.unavailableLabel)
+                TimetableSummary(scheduled: run.displayTime(time), estimate: realtime.estimate(run, time, now: now), fallback: realtime.unavailableLabel)
             }
             if let progress, times.contains(where: { $0.sequence == progress.sequence }) {
                 HStack(alignment: .top, spacing: 7) {

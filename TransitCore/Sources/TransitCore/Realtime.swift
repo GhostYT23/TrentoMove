@@ -23,6 +23,10 @@ public struct LiveEstimate: Sendable {
         case .skipped: return "Fermata saltata"
         }
     }
+    public static func tripDelayLabel(_ seconds: Int) -> String {
+        if seconds == 0 { return "Corsa in orario" }
+        return seconds > 0 ? "Ritardo corsa +\(interval(seconds))" : "Anticipo corsa \(interval(seconds))"
+    }
     private static func interval(_ seconds: Int) -> String {
         let n = abs(seconds)
         return n < 60 ? "\(n) s" : "\(Int((Double(n)/60).rounded())) min"
@@ -42,9 +46,19 @@ public struct RealtimeSnapshot: Sendable {
     private let arrivalPolicy: ArrivalPolicy
     struct Event: Sendable { var delay: Int?; var time: Int?; var uncertainty: Int?; var validUncertainty: Bool }
     struct Update: Sendable { var sequence: Int?; var stopID: String?; var relation: String; var arrival: Event?; var departure: Event? }
-    struct Run: Sendable { var tripID: String; var date: String?; var routeID: String?; var timestamp: Date?; var relation: String; var updates: [Update] }
+    private struct Run: Sendable {
+        let tripID: String
+        let date: String?
+        let routeID: String?
+        let timestamp: Date?
+        let relation: String
+        let updates: [Update]
+        let delay: Int?
+        let vehicleID: String?
+        let startTime: String?
+    }
     public let timestamp: Date?
-    private let runs: [Run]
+    private let runs: [String: [Run]]
     public init(data: Data, arrivalPolicy: ArrivalPolicy = .explicitZeroUncertainty) throws {
         self.arrivalPolicy = arrivalPolicy
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -85,30 +99,87 @@ public struct RealtimeSnapshot: Sendable {
             }
             parsed.append(Run(tripID: id, date: value(trip,"startDate","start_date") as? String,
                               routeID: value(trip,"routeId","route_id") as? String, timestamp: instant(object["timestamp"]),
-                              relation: relation(trip), updates: updates))
+                              relation: relation(trip), updates: updates,
+                              delay: integer(object["delay"]).flatMap { (-86400...86400).contains($0) ? $0 : nil },
+                              vehicleID: (object["vehicle"] as? [String: Any])?["id"] as? String,
+                              startTime: value(trip, "startTime", "start_time") as? String))
         }
-        runs = parsed
+        runs = Dictionary(grouping: parsed, by: \.tripID)
+    }
+
+    private enum Match {
+        case unavailable(LiveState, Date? = nil)
+        case matched(Run)
+    }
+
+    private func match(_ occurrence: TripOccurrence, now: Date, identity: RealtimeIdentity?) -> Match {
+        func fresh(_ date: Date?) -> Bool {
+            date.map { (-60...300).contains(now.timeIntervalSince($0)) } ?? false
+        }
+        guard fresh(timestamp) else { return .unavailable(.stale) }
+        let candidates = runs[identity?.tripID ?? occurrence.trip.id]?.filter { $0.date == occurrence.serviceDate }
+        guard let candidates, candidates.count == 1, let run = candidates.first else { return .unavailable(.noData) }
+        guard run.routeID == nil || run.routeID == (identity?.routeID ?? occurrence.route.id),
+              run.startTime == nil || run.startTime.flatMap(ServiceClock.seconds) == occurrence.trip.times.first?.departure
+        else { return .unavailable(.unmatched) }
+        guard fresh(run.timestamp) else { return .unavailable(.stale, run.timestamp) }
+        if ["CANCELED","CANCELLED","3","DELETED","7"].contains(run.relation) {
+            return .unavailable(.cancelled, run.timestamp)
+        }
+        guard ["SCHEDULED","0"].contains(run.relation) else { return .unavailable(.unmatched) }
+        // Every stop must map unambiguously, including loops and remote sequences.
+        let times = occurrence.trip.times
+        func matches(_ update: Update, _ time: StopTime) -> Bool {
+            let sequence = identity == nil ? time.sequence : identity?.sequences[time.sequence]
+            let stopID = identity == nil ? time.stopID : identity?.stopIDs[time.stopID]
+            return (update.sequence == nil || update.sequence == sequence)
+                && (update.stopID == nil || update.stopID == stopID)
+        }
+        // Full BusOne updates follow timetable order. Sparse updates and
+        // repeated stops without a sequence still require a unique match.
+        var seen = Set<Int>()
+        for (index, update) in run.updates.enumerated() {
+            if update.sequence != nil, times.indices.contains(index), matches(update, times[index]) {
+                guard seen.insert(times[index].sequence).inserted else { return .unavailable(.unmatched) }
+                continue
+            }
+            guard update.sequence != nil || update.stopID != nil else { return .unavailable(.unmatched) }
+            let candidates = times.filter { matches(update, $0) }
+            guard candidates.count == 1, seen.insert(candidates[0].sequence).inserted else { return .unavailable(.unmatched) }
+        }
+        return .matched(run)
+    }
+
+    /// The current delay of the trip is not a measurement at any one stop.
+    public func tripDelay(for occurrence: TripOccurrence, now: Date, identity: RealtimeIdentity? = nil) -> Int? {
+        guard case .matched(let run) = match(occurrence, now: now, identity: identity) else { return nil }
+        return run.delay
+    }
+
+    // BusOne sometimes omits start_date in VehiclePositions. Bind only to a
+    // unique, fresh, dated TripUpdate, never to the device's calendar day.
+    func confirmsPosition(for occurrence: TripOccurrence, identity: RealtimeIdentity?, now: Date,
+                          vehicleID: String?, stamp: Date) -> Bool {
+        guard arrivalPolicy == .busOneObservedHistory,
+              case .matched(let run) = match(occurrence, now: now, identity: identity),
+              let observed = run.timestamp, abs(stamp.timeIntervalSince(observed)) <= 120,
+              let vehicleID, !vehicleID.isEmpty, run.vehicleID == vehicleID,
+              run.routeID == (identity?.routeID ?? occurrence.route.id),
+              runs[run.tripID]?.filter({ $0.vehicleID == vehicleID }).count == 1 else { return false }
+        let offset = Double(run.delay ?? 0)
+        return stamp >= occurrence.departure.addingTimeInterval(offset)
+            && stamp <= occurrence.arrival.addingTimeInterval(offset + 300)
     }
 
     public func estimate(for occurrence: TripOccurrence, at stop: StopTime, departure: Bool = false, now: Date = Date(), identity: RealtimeIdentity? = nil) -> LiveEstimate {
         func result(_ state: LiveState, _ predicted: Date? = nil, _ delay: Int? = nil, _ observed: Date? = nil, _ actual: Date? = nil, _ uncertainty: Int? = nil) -> LiveEstimate {
             LiveEstimate(state: state, predicted: predicted, delay: delay, observedAt: observed, actualArrival: actual, arrivalUncertainty: uncertainty)
         }
-        func fresh(_ date: Date?) -> Bool { date.map { now.timeIntervalSince($0) >= -60 && now.timeIntervalSince($0) <= 300 } ?? false }
-        guard fresh(timestamp) else { return result(.stale) }
-        let candidates = runs.filter { $0.tripID == (identity?.tripID ?? occurrence.trip.id) && $0.date == occurrence.serviceDate }
-        guard candidates.count == 1, let run = candidates.first else { return result(.noData) }
-        guard run.routeID == nil || run.routeID == (identity?.routeID ?? occurrence.route.id) else { return result(.unmatched) }
-        guard fresh(run.timestamp) else { return result(.stale, nil, nil, run.timestamp) }
-        // Date, route, trip and every supplied stop identity must agree with the static feed.
-        for update in run.updates {
-            let matching = occurrence.trip.times.filter { time in
-                (update.sequence == nil || update.sequence == (identity?.sequences[time.sequence] ?? time.sequence)) && (update.stopID == nil || update.stopID == (identity?.stopIDs[time.stopID] ?? time.stopID))
-            }
-            guard (update.sequence != nil || update.stopID != nil), matching.count == 1 else { return result(.unmatched) }
+        let run: Run
+        switch match(occurrence, now: now, identity: identity) {
+        case .unavailable(let state, let stamp): return result(state, nil, nil, stamp)
+        case .matched(let value): run = value
         }
-        if ["CANCELED","CANCELLED","3","DELETED","7"].contains(run.relation) { return result(.cancelled, nil, nil, run.timestamp) }
-        guard ["SCHEDULED","0"].contains(run.relation) else { return result(.unmatched) }
         let updates = run.updates.filter { ($0.sequence == nil || $0.sequence == (identity?.sequences[stop.sequence] ?? stop.sequence)) && ($0.stopID == nil || $0.stopID == (identity?.stopIDs[stop.stopID] ?? stop.stopID)) }
         guard updates.count == 1, let update = updates.first else { return result(.noData) }
         if ["SKIPPED","1"].contains(update.relation) { return result(.skipped, nil, nil, run.timestamp) }
@@ -123,6 +194,17 @@ public struct RealtimeSnapshot: Sendable {
         let difference = predicted.timeIntervalSince(scheduled)
         guard abs(difference) <= 86400 else { return result(.noData) }
         let delay = Int(difference.rounded())
+        // Some BusOne snapshots project the whole route from the instant
+        // of publication, including stops already behind the bus. A projected
+        // origin at the update timestamp is not an observed late departure.
+        let projectionUncertainty = 600
+        if arrivalPolicy == .busOneObservedHistory, let stamp = run.timestamp,
+           let first = run.updates.first, let origin = first.arrival ?? first.departure,
+           let epoch = origin.time, Double(epoch) == stamp.timeIntervalSince1970,
+           (origin.uncertainty ?? 0) >= projectionUncertainty, (event.uncertainty ?? 0) >= projectionUncertainty,
+           predicted >= stamp, (predicted == stamp || run.delay.map({ scheduled.addingTimeInterval(Double($0)) < stamp }) == true) {
+            return result(.noData, nil, nil, stamp)
+        }
         // A future forecast does not become a measured arrival just because time passes.
         // Require an absolute event and a later source observation, not just a newer
         // device clock or header. BusOne's documented history contract is opt-in.

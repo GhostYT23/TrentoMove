@@ -18,6 +18,8 @@ import TransitCore
     @Published private(set) var message: String?
     @Published private(set) var loading = false
     private var lastAttempt: Date?
+    private var lastPositionAttempt: Date?
+    private var refreshingPosition = false
     private var generation = UUID()
     private let catalog = RealtimeCatalog()
     private var identities: RealtimeIdentityIndex?
@@ -53,6 +55,7 @@ import TransitCore
                 guard token == generation, !Task.isCancelled else { return }
                 identities = mapped
             }
+            lastPositionAttempt = Date()
             async let positions = loadVehiclePositions(contact: configuration.contact)
             let (data, response) = try await URLSession.shared.data(for: request)
             try Task.checkCancellation()
@@ -71,10 +74,11 @@ import TransitCore
             snapshot = nil; vehicleSnapshot = nil; message = "\(error.localizedDescription) Gli orari programmati restano consultabili."
         }
     }
-    func estimate(_ run: TripOccurrence, _ stop: StopTime, departure: Bool = false, now: Date) -> LiveEstimate? {
+    func estimate(_ run: TripOccurrence, _ stop: StopTime, departure requestedDeparture: Bool? = nil, now: Date) -> LiveEstimate? {
         guard configuration.enabled else { return nil }
         // Require a full static crosswalk before applying independently namespaced RT IDs.
         guard let identity = identities?.identity(for: run) else { return nil }
+        let departure = requestedDeparture ?? run.isOrigin(stop)
         let live = snapshot?.estimate(for: run, at: stop, departure: departure, now: now, identity: identity)
         if departure { return live }
         if let live, [.cancelled, .skipped, .unmatched].contains(live.state) { return live }
@@ -91,10 +95,26 @@ import TransitCore
         guard let snapshot else { return }
         for run in trackedRuns {
             guard let identity = identities?.identity(for: run) else { continue }
-            for time in run.trip.times {
+            for time in run.trip.times.dropFirst() {
                 arrivals.ingest(snapshot.estimate(for: run, at: time, now: now, identity: identity), run: run, time: time)
             }
         }
+    }
+    // On the trip screen the simulated positions can advance between
+    // operational updates. Keep the two refresh intervals independent.
+    func refreshPosition(for run: TripOccurrence) async {
+        let now = Date()
+        guard configuration.enabled, configuration.valid, !loading, !refreshingPosition,
+              snapshot != nil, run.departure <= now, now <= run.arrival.addingTimeInterval(7200),
+              lastPositionAttempt.map({ now.timeIntervalSince($0) >= 10 }) ?? true else { return }
+        let token = generation
+        lastPositionAttempt = now
+        refreshingPosition = true
+        defer { refreshingPosition = false }
+        guard let latest = await loadVehiclePositions(contact: configuration.contact),
+              token == generation, !Task.isCancelled, !loading, lastPositionAttempt == now,
+              let stamp = latest.timestamp, stamp >= (vehicleSnapshot?.timestamp ?? .distantPast) else { return }
+        vehicleSnapshot = latest
     }
     private func loadVehiclePositions(contact: String) async -> VehiclePositionSnapshot? {
         var request = URLRequest(url: URL(string: "https://proxy.busone.app/trentino/gtfs-rt/vehicle-positions.json")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
@@ -108,27 +128,29 @@ import TransitCore
             return try await Task.detached(priority: .utility) { try VehiclePositionSnapshot(data: data) }.value
         } catch { return nil } // The timetable stays available if this optional feed fails.
     }
-    func progress(_ run: TripOccurrence, at date: Date) -> TripProgress? {
-        guard configuration.enabled, let identity = identities?.identity(for: run),
-              let progress = vehicleSnapshot?.progress(for: run, identity: identity, now: date),
-              let time = run.trip.times.first(where: { $0.sequence == progress.sequence }) else { return nil }
-        let state = estimate(run, time, now: date)?.state
-        guard state != .cancelled, state != .skipped, state != .unmatched else { return nil }
-        return progress
+    func tripDelay(_ run: TripOccurrence, at date: Date) -> Int? {
+        guard configuration.enabled, let identity = identities?.identity(for: run) else { return nil }
+        return snapshot?.tripDelay(for: run, now: date, identity: identity)
+    }
+    func progress(_ run: TripOccurrence, at date: Date, feed: Feed? = nil) -> TripProgress? {
+        guard configuration.enabled, let identity = identities?.identity(for: run) else { return nil }
+        return vehicleSnapshot?.progress(for: run, identity: identity, now: date, updates: snapshot, feed: feed)
     }
     func latestArrival(_ run: TripOccurrence, at date: Date) -> (time: StopTime, estimate: LiveEstimate)? {
         guard configuration.enabled, run.departure <= date.addingTimeInterval(3600),
               run.arrival >= date.addingTimeInterval(-7200) else { return nil }
-        for time in run.trip.times.reversed() {
+        for time in run.trip.times.dropFirst().reversed() {
             if let value = estimate(run, time, now: date), value.actualArrival != nil { return (time, value) }
         }
         return nil
     }
     func referenceStop(_ run: TripOccurrence, at date: Date) -> StopTime? {
-        if let position = progress(run, at: date), position.phase == .atStop,
+        if let position = progress(run, at: date),
            let stop = run.trip.times.first(where: { $0.sequence == position.sequence }) { return stop }
         return run.trip.times.first { time in
-            (estimate(run, time, now: date)?.predicted ?? run.scheduled(time)) >= date
+            let value = estimate(run, time, now: date)
+            if value?.state == .skipped { return false }
+            return (value?.predicted ?? run.displayTime(time)) >= date
         } ?? run.trip.times.last
     }
     var unavailableLabel: String {
@@ -153,7 +175,7 @@ struct RealtimeSettingsView: View {
                 Text("BusOne richiede un contatto del client. Attivando il servizio, questa email viene inviata a BusOne con ogni richiesta. Nessun account e nessuna chiave API.").font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                Text("Le previsioni vengono aggiornate circa ogni 40 secondi mentre consulti una corsa o una fermata. Il primo avvio scarica anche il catalogo BusOne per associare correttamente le corse. I dati più vecchi di 5 minuti sono segnalati come non aggiornati.")
+                Text("Le previsioni vengono aggiornate circa ogni 40 secondi. Nel dettaglio di una corsa attiva la posizione stimata si aggiorna circa ogni 10 secondi. Il primo avvio scarica anche il catalogo BusOne per associare correttamente le corse. I dati più vecchi di 5 minuti sono segnalati come non aggiornati.")
                 Text("Il punto luminoso della timeline usa le VehiclePositions BusOne: sono posizioni simulate, indicate come stimate. Non sono un rilevamento GPS. Senza dati recenti o con una corsa non associabile, il punto resta spento.")
                 Text("Gli itinerari e le coincidenze continuano a usare gli orari programmati: controlla gli aggiornamenti prima di partire.")
                 Link("Fonte, condizioni e copertura BusOne", destination: URL(string: "https://proxy.busone.app/trentino/")!)

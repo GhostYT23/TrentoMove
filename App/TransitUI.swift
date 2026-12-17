@@ -148,6 +148,7 @@ struct TimetableSummary: View {
 struct ArrivalCountdown: View {
     let date: Date
     let predicted: Bool
+    let departure: Bool
     let now: Date
     var body: some View {
         let seconds = date.timeIntervalSince(now)
@@ -159,7 +160,7 @@ struct ArrivalCountdown: View {
             } else if seconds >= 3600 {
                 Text(date, format: .dateTime.hour().minute()).font(.system(.title3, design: .rounded).bold())
             } else { Text("Orario trascorso").font(.caption) }
-            Text(predicted ? "stima di arrivo" : "da orario").font(.caption2).foregroundStyle(.secondary)
+            Text(predicted ? (departure ? "alla partenza" : "all’arrivo") : "da orario").font(.caption2).foregroundStyle(.secondary)
         }.fixedSize(horizontal: true, vertical: false).accessibilityElement(children: .combine)
     }
 }
@@ -179,8 +180,11 @@ struct ArrivalBoardRow: View {
                 }
                 Spacer(minLength: 2)
                 if live && item.estimate?.actualArrival == nil && item.estimate?.state != .cancelled && item.estimate?.state != .skipped {
-                    ArrivalCountdown(date: item.expected, predicted: item.estimate?.predicted != nil, now: now)
+                    ArrivalCountdown(date: item.expected, predicted: item.estimate?.predicted != nil, departure: item.departure.occurrence.isOrigin(item.departure.time), now: now)
                 }
+            }
+            if item.departure.occurrence.isOrigin(item.departure.time) {
+                Text("Partenza dal capolinea").font(.caption.weight(.semibold))
             }
             TimetableSummary(scheduled: item.scheduled, estimate: item.estimate, fallback: live ? realtime.unavailableLabel : "Orario programmato")
             if let observed = item.estimate?.observedAt {
@@ -216,10 +220,13 @@ struct TimetableStopRow: View {
             Text(stop.name).font(.subheadline.weight(active ? .bold : .semibold))
                 .foregroundStyle(passed ? .secondary : .primary)
                 .fixedSize(horizontal: false, vertical: true)
+            if run.isOrigin(time) {
+                Text("Partenza").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
             if let estimate, estimate.actualArrival != nil {
                 ArrivalReceipt(scheduled: run.scheduled(time), estimate: estimate, compact: true)
             } else {
-                TimetableColumns(scheduled: run.scheduled(time), estimate: estimate)
+                TimetableColumns(scheduled: run.displayTime(time), estimate: estimate)
                 Text(estimate?.compactLabel ?? realtime.unavailableLabel)
                     .font(.caption2).foregroundStyle(estimate?.tint ?? .secondary)
             }
@@ -230,7 +237,7 @@ struct TimetableStopRow: View {
             if active {
                 Text(progress?.phase == .atStop ? "Bus qui · posizione stimata" : "Bus in arrivo · posizione stimata").font(.caption.weight(.semibold)).foregroundStyle(Color.railBlue)
             }
-            if time.departure != time.arrival {
+            if !run.isOrigin(time) && time.departure != time.arrival {
                 Text("Partenza teorica \(run.scheduled(time, departure: true).formatted(.dateTime.hour().minute()))")
                     .font(.caption2).foregroundStyle(.secondary)
             }
@@ -294,7 +301,7 @@ struct BusRailMarker: View {
                 .map { RailPoint(Double($0.x), Double($0.y)) }
             if nodes.count == sequences.count, let progress,
                let index = sequences.firstIndex(of: progress.sequence),
-               let point = TransitRail.marker(nodes: nodes, targetIndex: index, stopped: progress.phase == .atStop) {
+               let point = TransitRail.marker(nodes: nodes, targetIndex: index, stopped: progress.phase == .atStop, fraction: progress.fraction) {
                 PulsingBusDot()
                 .position(x: point.x, y: point.y)
             }

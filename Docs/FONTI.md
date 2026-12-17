@@ -66,3 +66,30 @@ Gli orari del planner rimangono GTFS ufficiali. Il realtime aggiunto riguarda la
 - https://fuchsia.googlesource.com/third_party/cmake/+/fc6545b1441586b5a96a0e1d5bafc7b780c46a9e/Source/cmXCodeScheme.cxx — generatore di schemi: enableGPUValidationMode=1 corrisponde a NO, assenza dell’attributo a YES.
 
 Il workaround è dichiarato separatamente dalle modifiche preventive al layout. La diagnosi sul dispositivo deve confrontare i due schemi e l’avvio senza debugger.
+
+## Verifica delle stime BusOne
+
+Nei campioni esaminati di TripUpdates e VehiclePositions, il ritardo della corsa
+(`TripUpdate.delay`) può essere molto diverso dalla previsione relativa a una
+fermata. Il riepilogo mostra lo scarto della corsa separatamente. La prima
+fermata usa la partenza, le altre usano l'arrivo.
+
+In due emissioni successive una corsa della linea 1 riportava +120 s e poi
++60 s. L'evento della prima fermata coincideva sempre con il timestamp
+dell'aggiornamento, con 600 s di incertezza. Il vecchio calcolo lo considerava
+un passaggio confermato, prima a +1 027 s e poi a +1 227 s. Il filtro specifico
+per BusOne esclude queste proiezioni incerte quando ripartono dal timestamp
+dell'aggiornamento e riguardano fermate già trascorse secondo lo scarto della
+corsa. La soglia è un criterio prudenziale basato sui campioni, non una garanzia
+del fornitore. Il ritardo della corsa non viene usato per inventare passaggi.
+
+Nel dettaglio di una corsa attiva l'app richiede le posizioni circa ogni 10 s e
+gli orari circa ogni 40 s. Se manca la data in VehiclePositions, l'associazione
+richiede un TripUpdate recente e univoco con data di servizio, linea, corsa e
+mezzo coerenti. I timestamp devono distare al massimo 120 s. Sono escluse le
+corse non ancora partite secondo lo scarto comunicato. Le coordinate simulate
+servono a collocare il punto sul segmento indicato dal fornitore. Se non sono
+utilizzabili, il punto al centro indica soltanto il segmento. Non è GPS.
+
+Le prove di regressione in `TrackingTests.swift` usano input sintetici e non
+richiedono accesso alla rete. Le risposte del fornitore restano fuori dalla repo.
