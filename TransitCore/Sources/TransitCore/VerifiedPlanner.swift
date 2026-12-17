@@ -12,10 +12,16 @@ public struct VerifiedJourneyPlanner: Sendable {
                      knownPaths: [WalkPath] = [],
                      walking: @Sendable (Place, Place) async throws -> WalkPath,
                      status: @Sendable (String) async -> Void = { _ in }) async throws -> PlanningResult {
-        var cache: [String: WalkPath] = [:]
-        for path in knownPaths where path.verified { cache[path.coordinateKey] = path }
+        struct Endpoints: Hashable {
+            let from: Coordinate
+            let to: Coordinate
+        }
+        var cache: [Endpoints: WalkPath] = [:]
+        for path in knownPaths where path.verified {
+            cache[Endpoints(from: path.from.coordinate, to: path.to.coordinate)] = path
+        }
         func cached(_ from: Place, _ to: Place) -> WalkPath? {
-            let key = WalkPath.coordinateKey(from: from, to: to)
+            let key = Endpoints(from: from.coordinate, to: to.coordinate)
             guard var path = cache[key] else { return nil }
             path.from = from; path.to = to; return path
         }
@@ -49,34 +55,32 @@ public struct VerifiedJourneyPlanner: Sendable {
             try Task.checkCancellation()
         }
         var failedPaths = 0
-        var transfers = [String: WalkPath](), forbidden = Set<String>()
-        for rule in feed.transfers where rule.type == 3 { forbidden.insert(rule.from+">"+rule.to) }
-        let stops = Array(feed.stops.values)
-        // These lower bounds are internal search candidates, NEVER displayed as directions.
-        // Used candidates are verified via MapKit; then routing is run again with exact times.
-        for source in stops {
-            for destination in stops where source.id != destination.id {
-                let distance = source.coordinate.distance(to: destination.coordinate)
-                guard distance <= 220, !forbidden.contains(source.id+">"+destination.id) else { continue }
-                let path = cached(source.place, destination.place) ?? WalkPath(from: source.place, to: destination.place,
-                    seconds: Int(floor(distance/2)), meters: distance, verified: false)
-                transfers[path.id] = path
+        // Only cache lower bounds. Verified durations and failures are local
+        // to this search, including when a new set of known paths is supplied.
+        try Task.checkCancellation()
+        let table = feed.routing.index(for: feed)
+        let router = TransitRouter(feed: feed)
+        var transfers = request.maxChanges > 0
+            ? try feed.routing.footpaths(for: feed, table: table)
+            : TransferPaths([], table: table)
+        if !cache.isEmpty {
+            for path in transfers.paths {
+                if let exact = cached(path.from, path.to) { transfers.update(exact) }
             }
         }
-        // Include GTFS-declared footpaths even if they exceed the proximity radius.
-        for rule in feed.transfers where rule.type != 3 && rule.from != rule.to {
-            guard let a = feed.stops[rule.from], let b = feed.stops[rule.to] else { continue }
-            let path = cached(a.place, b.place) ?? WalkPath(from: a.place, to: b.place,
-                seconds: Int(floor(a.coordinate.distance(to: b.coordinate)/2)), meters: a.coordinate.distance(to: b.coordinate), verified: false)
-            transfers[path.id] = path
-        }
+        // "Now" must advance after each network request. A fixed date can
+        // reuse the same scheduled trip instances across verification passes.
+        let fixed = request.mode == .now ? nil : try router.schedule(for: request, table: table)
         for pass in 0..<24 {
             try Task.checkCancellation(); await status("Confronto \(origins.count) fermate per la destinazione · \(pass+1)")
             var currentRequest = request
             if request.mode == .now { currentRequest.date = max(request.date, Date()) }
             let query = currentRequest
-            let edges = Array(transfers.values), a = Array(access.values), e = Array(egress.values), d = direct
-            let task = Task.detached(priority: .userInitiated) { try TransitRouter(feed: feed).route(query, access: a, egress: e, transfers: edges, direct: d) }
+            let edges = transfers, a = Array(access.values), e = Array(egress.values), d = direct
+            let task = Task.detached(priority: .userInitiated) {
+                try router.route(query, access: a, egress: e, graph: edges, direct: d,
+                                 schedule: fixed ?? router.schedule(for: query, table: table))
+            }
             let results = try await withTaskCancellationHandler(operation: { try await task.value }, onCancel: { task.cancel() })
             let top = JourneySelection.select(results, mode: request.mode)
             let unverified = top.flatMap(\.legs).compactMap(\.walk).filter { !$0.verified }
@@ -95,10 +99,10 @@ public struct VerifiedJourneyPlanner: Sendable {
                     let checkedPath = try await validatedWalk(path.from, path.to)
                     if access[path.id] != nil { access[path.id] = checkedPath }
                     if egress[path.id] != nil { egress[path.id] = checkedPath }
-                    if transfers[path.id] != nil { transfers[path.id] = checkedPath }
+                    transfers.update(checkedPath)
                 } catch {
                     try Task.checkCancellation(); failedPaths += 1
-                    access.removeValue(forKey: path.id); egress.removeValue(forKey: path.id); transfers.removeValue(forKey: path.id)
+                    access.removeValue(forKey: path.id); egress.removeValue(forKey: path.id); transfers.remove(path, table: table)
                 }
             }
         }

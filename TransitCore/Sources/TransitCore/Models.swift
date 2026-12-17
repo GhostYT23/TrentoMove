@@ -74,14 +74,21 @@ public struct Feed: Codable, Sendable {
     public var start: String
     public var end: String
     public var importedAt: Date
-    public var stops: [String: Stop]
-    public var routes: [String: Route]
-    public var trips: [Trip]
+    public var stops: [String: Stop] { didSet { routing = RoutingCache() } }
+    public var routes: [String: Route] { didSet { routing = RoutingCache() } }
+    public var trips: [Trip] { didSet { routing = RoutingCache() } }
     public var services: [Service]
     public var exceptions: [ServiceException]
-    public var transfers: [TransferRule]
+    public var transfers: [TransferRule] { didSet { routing = RoutingCache() } }
     public var shapes: [String: [Coordinate]]
     public var warnings: [String]
+
+    // Derived data stays out of the SQLite/JSON snapshot.
+    var routing = RoutingCache()
+    private enum CodingKeys: String, CodingKey {
+        case version, timezone, start, end, importedAt, stops, routes, trips
+        case services, exceptions, transfers, shapes, warnings
+    }
     public var clock: ServiceClock { ServiceClock(timezone: timezone) }
     public func covers(_ date: Date) -> Bool { let key = clock.key(date); return key >= start && key <= end }
 }

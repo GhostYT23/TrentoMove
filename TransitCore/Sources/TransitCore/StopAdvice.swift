@@ -48,10 +48,12 @@ public enum CandidateStops {
     /// An explicitly selected stop still means that exact boarding point.
     public static func nearby(in feed: Feed, place: Place, radius: Double = 1200) -> [Stop] {
         if let id = place.stopID { return feed.stops[id].map { [$0] } ?? [] }
-        return feed.stops.values.filter { $0.coordinate.distance(to: place.coordinate) <= radius }.sorted {
-            let a = $0.coordinate.distance(to: place.coordinate), b = $1.coordinate.distance(to: place.coordinate)
-            return a == b ? $0.id < $1.id : a < b
-        }
+        return feed.stops.values.compactMap { stop -> (stop: Stop, distance: Double)? in
+            let distance = stop.coordinate.distance(to: place.coordinate)
+            return distance <= radius ? (stop, distance) : nil
+        }.sorted {
+            $0.distance == $1.distance ? $0.stop.id < $1.stop.id : $0.distance < $1.distance
+        }.map(\.stop)
     }
 }
 
