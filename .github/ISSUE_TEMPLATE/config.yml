@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guida e domande frequenti
+    url: https://github.com/GhostYT23/TrentoMove/blob/main/Docs/GUIDA.md
+    about: Installazione, primo percorso, modalità offline e previsioni BusOne.
+  - name: Sicurezza e dati personali
+    url: https://github.com/GhostYT23/TrentoMove/blob/main/SECURITY.md
+    about: Leggi le istruzioni prima di segnalare una vulnerabilità.
+  - name: Avvisi ufficiali di servizio
+    url: https://www.trentinotrasporti.it/avvisi
+    about: Per deviazioni, scioperi e variazioni degli orari consulta il gestore.

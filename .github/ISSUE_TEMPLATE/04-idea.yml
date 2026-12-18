@@ -1,0 +1,17 @@
+name: Proposta di miglioramento
+description: Suggerisci una funzione, un aiuto per l’accessibilità o una guida più chiara.
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Cosa vorresti fare più facilmente?
+      description: Racconta un esempio senza dati personali.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Come dovrebbe funzionare?
+      description: Puoi indicare anche alternative e come capiresti che il problema è risolto.

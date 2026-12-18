@@ -1,3 +1,5 @@
+> **Archivio fino alla 0.4.4** · Per il comportamento attuale consulta la [guida](GUIDA.md), le [novità](../CHANGELOG.md) e le [verifiche](VERIFICA.md).
+
 # Stato dell'implementazione rispetto alla specifica
 
 Questa consegna è una prima versione con sorgenti, dati reali e test del motore. Non è dichiarata completa rispetto a tutti i criteri dell'allegato: la build iOS e la validazione su dispositivo restano da eseguire su Mac; l’adapter realtime opzionale è implementato ma non validato live; la navigazione automatica non è implementata.

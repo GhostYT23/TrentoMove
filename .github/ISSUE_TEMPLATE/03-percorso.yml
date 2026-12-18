@@ -1,0 +1,31 @@
+name: Percorso mancante o poco utile
+description: Aiutaci a riprodurre un problema di ricerca o di coincidenza.
+title: "[Percorso] "
+labels: [routing]
+body:
+  - type: input
+    id: route
+    attributes:
+      label: Partenza e destinazione
+      description: Usa due fermate o luoghi pubblici. Evita indirizzi privati e coordinate GPS.
+    validations:
+      required: true
+  - type: input
+    id: schedule
+    attributes:
+      label: Data, ora italiana e modalità di ricerca
+      placeholder: "Lunedì 14/12/2026, Arriva entro le 09:00"
+    validations:
+      required: true
+  - type: input
+    id: options
+    attributes:
+      label: Camminata massima, cambi e margine
+      placeholder: "15 minuti, 2 cambi, margine di 2 minuti"
+  - type: textarea
+    id: route_result
+    attributes:
+      label: Risultato ottenuto e alternativa attesa
+      description: Indica le linee, la coincidenza e gli eventuali avvisi sui tratti a piedi. Se puoi, aggiungi le versioni di app e orari da Impostazioni.
+    validations:
+      required: true

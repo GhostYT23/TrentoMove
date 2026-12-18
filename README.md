@@ -1,36 +1,50 @@
-# TrentoMove
+<p align="center">
+  <img src="App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="100" alt="Icona di Trento Move">
+</p>
 
-TrentoMove is an independent SwiftUI app for planning journeys on Trento's city bus network. It combines scheduled transit data with Apple Maps walking directions and can show optional arrival estimates when its realtime provider is available.
+<h1 align="center">Trento Move</h1>
+<p align="center"><strong>Gli autobus di Trento, dalla prima fermata all’ultimo tratto a piedi.</strong></p>
+<p align="center">
+  <a href="https://github.com/GhostYT23/TrentoMove/releases/latest"><img alt="Ultima release" src="https://img.shields.io/github/v/release/GhostYT23/TrentoMove?color=116b59"></a>
+  <a href="https://github.com/GhostYT23/TrentoMove/actions/workflows/ios.yml"><img alt="Test e avvio su simulatore" src="https://github.com/GhostYT23/TrentoMove/actions/workflows/ios.yml/badge.svg?branch=main"></a>
+  <a href="Docs/GUIDA.md"><img alt="iPhone con iOS 17 o successivo" src="https://img.shields.io/badge/iOS-17%2B-116b59"></a>
+  <a href="LICENSE"><img alt="Codice con licenza MIT" src="https://img.shields.io/badge/licenza-MIT-116b59"></a>
+</p>
 
-## What it does
+Trento Move è un’app indipendente per iPhone. Cerca un percorso tra due fermate, confronta le coincidenze e segui la corsa fermata per fermata. Puoi consultare gli orari anche senza rete. **Nessun account, email o chiave API da configurare.**
 
-- Plans bus-and-walking journeys using the selected date, transfer margins, and walking limits.
-- Shows stop departures, route timetables, transfer steps, and a stop-by-stop journey timeline.
-- Keeps scheduled times, estimates, and confirmed arrivals visually distinct. Any bus position shown is an estimate, not live GPS.
-- Stores favourites on the device without an account. Location access is optional and used to find nearby stops and calculate walking directions.
-- Imports a bundled GTFS feed for offline timetable browsing and supports refreshing the feed when connected.
+[Scarica la release](https://github.com/GhostYT23/TrentoMove/releases/latest) · [Guida e installazione](Docs/GUIDA.md) · [Segnala un problema](https://github.com/GhostYT23/TrentoMove/issues/new/choose) · [Novità](CHANGELOG.md)
 
-## Run locally
+> **Installazione su iPhone**<br>
+> La distribuzione avviene tramite GitHub. L’IPA richiede una firma Apple prima dell’installazione. Se hai un Mac puoi eseguire il progetto con Xcode oppure provare il pacchetto per simulatore. [Istruzioni passo per passo](Docs/GUIDA.md#installazione).
 
-1. Open `TrentoMove.xcodeproj` on macOS with Xcode 16 or newer.
-2. Let Xcode resolve ZIPFoundation, select the `TrentoMove` scheme, and run on an iPhone simulator with iOS 17 or newer. For a physical device, select your signing team first.
-3. Try **Piazza Dante → Povo Polo Scientifico** on a date covered by the feed. If the bundled schedule is outdated, refresh it in Settings.
+## Il primo viaggio
 
-Timetables do not require a realtime account. The optional BusOne integration is off by default and requires an actual contact configured by the user; use is subject to the provider's [published conditions](https://proxy.busone.app/trentino/). Live service availability is not guaranteed.
+1. In **Esplora** scegli una partenza e una destinazione, ad esempio Piazza Dante e Povo Polo Scientifico. Puoi anche scegliere un punto sulla mappa.
+2. Scegli se partire adesso, programmare la partenza, arrivare entro un orario preciso o cercare le ultime corse. Tocca **Trova il percorso**.
+3. Per controllare una partenza apri **Linee**, seleziona la linea e poi la corsa. Il dettaglio distingue l’orario programmato, la stima alla fermata e il ritardo attuale della corsa.
 
-## Architecture and checks
+| Funzione | Cosa puoi fare |
+| --- | --- |
+| Percorsi | Confrontare fino a tre proposte con zero, uno o due cambi. Scegliere quanto camminare e il margine di coincidenza. |
+| Orari offline | Consultare linee e fermate dal calendario incluso. L’app tenta di aggiornarlo all’avvio se oggi è fuori copertura. |
+| Tempo reale | Consultare le previsioni BusOne e la posizione simulata quando i dati sono recenti e associabili. Puoi disattivare il servizio dalle impostazioni. |
+| Salvati | Tenere a portata di mano preferiti e luoghi recenti sul dispositivo. |
 
-- `App/`: SwiftUI interface, MapKit integration, and feed/realtime orchestration.
-- `TransitCore/`: independent Swift package for GTFS parsing, SQLite storage, routing, timetable and realtime matching.
-- `Scripts/verify.sh`: runs package tests and, on macOS with Xcode, builds the app for the simulator. The same script is used by GitHub Actions.
+Il calcolo dei percorsi usa gli orari programmati. Le stime possono cambiare e il punto sulla corsa è simulato. Per deviazioni e scioperi controlla gli [avvisi di Trentino Trasporti](https://www.trentinotrasporti.it/avvisi).
 
-This project is not a published App Store release. See [GitHub Actions](https://github.com/GhostYT23/TrentoMove/actions) for current build and test results, and [verification notes](Docs/VERIFICA.md) for historical results and what still needs device or live-feed testing.
+## Sviluppo
 
-## Licensing and attribution
+Apri `TrentoMove.xcodeproj` con Xcode 16 o successivo e scegli lo schema `TrentoMove` su un simulatore iPhone con iOS 17 o successivo. Xcode risolve ZIPFoundation tramite Swift Package Manager.
 
-- **TrentoMove's original code and documentation:** [MIT](LICENSE).
-- **Bundled GTFS timetable:** Trentino Trasporti S.p.A., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app filters and indexes the feed for Trento and derives itinerary views from it.
-- **ZIPFoundation:** MIT, with its own [upstream copyright and licence notice](Docs/ZIPFoundation-LICENSE.txt).
-- **BusOne realtime data:** optional and subject to the provider's [conditions](https://proxy.busone.app/trentino/), not covered by the project's MIT licence.
+- [App](App) contiene l’interfaccia SwiftUI, MapKit e i servizi iOS.
+- [TransitCore](TransitCore) gestisce GTFS, SQLite, routing, calendari e associazioni in tempo reale.
+- [Guida per contribuire](CONTRIBUTING.md) include test, generazione del progetto e rilascio.
+- [Benchmark](Docs/BENCHMARK_ROUTING.md) documenta misure riproducibili, risultati a freddo e limiti del confronto.
+- [Verifiche](Docs/VERIFICA.md) distingue i controlli automatici dalle prove su iPhone.
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and original sources, and [feed metadata](Docs/feed-audit.json) for the bundled version. TrentoMove is not affiliated with Trentino Trasporti or BusOne.
+## Dati e licenze
+
+Codice originale e documentazione [MIT](LICENSE). Orari di [Trentino Trasporti S.p.A.](https://www.trentinotrasporti.it/it/opendata), filtrati e indicizzati per Trento, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Previsioni e posizioni simulate di [BusOne](https://busone.app) su dati di Trentino Trasporti, soggette alle [condizioni del servizio](https://proxy.busone.app/trentino/). Trento Move è un progetto indipendente, senza affiliazione con i fornitori.
+
+[Privacy](Docs/PRIVACY.md) · [Sicurezza](SECURITY.md) · [Attribuzioni e dipendenze](THIRD_PARTY_NOTICES.md) · [Dati inclusi](Docs/feed-audit.json)

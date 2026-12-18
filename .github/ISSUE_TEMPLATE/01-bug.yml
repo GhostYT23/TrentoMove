@@ -1,0 +1,44 @@
+name: Errore dell’app
+description: Crash, problemi di installazione, mappa, interfaccia o accessibilità.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "La segnalazione è pubblica. Oscura indirizzi, nomi, posizione e notifiche nelle immagini. Per orari o ritardi usa il modulo dedicato."
+  - type: input
+    id: version
+    attributes:
+      label: Versione di Trento Move e di iOS
+      description: Trovi versione e build in Impostazioni nell’app. Se non si apre, indica il file scaricato.
+      placeholder: "0.5.0 (10), iOS 18, iPhone 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Dove succede?
+      options:
+        - Installazione o avvio
+        - Esplora e mappa
+        - Linee e fermate
+        - Viaggio e promemoria
+        - Salvati e impostazioni
+        - Accessibilità
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passaggi per riprodurre il problema
+      placeholder: "1. Apro Linee…\n2. Tocco…"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Cosa succede e cosa ti aspettavi?
+      description: Includi il messaggio di errore, la frequenza e, se utile, uno screenshot anonimizzato.
+    validations:
+      required: true

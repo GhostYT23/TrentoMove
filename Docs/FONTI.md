@@ -2,7 +2,13 @@
 
 Per licenze, attribuzioni e condizioni dei servizi esterni, vedi [Third-party notices](../THIRD_PARTY_NOTICES.md). Il presente documento conserva le osservazioni tecniche e storiche sui feed.
 
-Data della verifica: 27 ottobre 2026. Gli URL sono fonti consultate, non contratti di disponibilità futura.
+## Integrazione dalla 0.5.0
+
+Le richieste automatiche del progetto gratuito e non commerciale usano il contatto pubblico [GitHub Issues](https://github.com/GhostYT23/TrentoMove/issues) insieme all’identità e alla versione dell’app. La categoria dichiarata è `nonprofit`. Tutti e tre gli endpoint hanno restituito HTTP 200 durante la prova di questa versione. Vedi [verifiche e limiti](VERIFICA.md) e [condizioni BusOne](https://proxy.busone.app/trentino/).
+
+## Verifiche storiche
+
+Data della verifica iniziale 27 ottobre 2026. Gli URL sono fonti consultate, non contratti di disponibilità futura.
 
 ## Trentino trasporti
 

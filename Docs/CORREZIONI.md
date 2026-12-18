@@ -1,3 +1,5 @@
+> **Archivio fino alla 0.4.4** · Per il comportamento attuale consulta la [guida](GUIDA.md), le [novità](../CHANGELOG.md) e le [verifiche](VERIFICA.md).
+
 # Correzioni 0.4.4
 
 - Marcatore bus sostituito con pallino pulsante più visibile; riga corrente/di arrivo evidenziata per intero. Rispetto di Riduci movimento e stato della scena.

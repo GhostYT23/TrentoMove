@@ -14,6 +14,10 @@ TrentoMove filters and indexes the feed for Trento at runtime and derives timeta
 
 [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) is distributed under the MIT licence. See the [complete upstream copyright and licence notice](Docs/ZIPFoundation-LICENSE.txt).
 
-## External services
+## Realtime data and external services
 
-Optional [BusOne realtime data](https://proxy.busone.app/trentino/) is governed by the provider's published conditions. The CC BY 4.0 licence above covers the bundled Trentino Trasporti timetable, not BusOne data. TrentoMove is not affiliated with either provider.
+Realtime forecasts and simulated vehicle positions are provided by [BusOne](https://busone.app) using original data from **Trentino Trasporti S.p.A.** Derived geometries are credited to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+The integration is enabled by default for new installs and can be disabled. It identifies this free, noncommercial project through its public issue tracker. BusOne data and access remain subject to the [provider’s terms](https://proxy.busone.app/trentino/). Commercial use requires prior written agreement. Review eligibility, terms, attribution and client identification before redistributing a fork.
+
+Map displays, address search and walking directions use Apple MapKit. See [privacy details](Docs/PRIVACY.md). Trento Move is independent of the data and service providers.

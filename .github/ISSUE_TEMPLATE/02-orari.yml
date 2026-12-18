@@ -1,0 +1,35 @@
+name: Orari, ritardo o posizione del bus
+description: Segnala una corsa assente, una previsione errata o un indicatore fermo.
+title: "[Orari] "
+labels: [orari]
+body:
+  - type: markdown
+    attributes:
+      value: "Usa solo fermate pubbliche. Ritaglia posizione, indirizzi e notifiche dagli screenshot. Trento Move è indipendente dal gestore."
+  - type: input
+    id: service
+    attributes:
+      label: Linea, direzione e fermata
+      placeholder: "9, direzione …, Villamontagna P.Predaroi, palina 24810c"
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Data e ora italiana del passaggio programmato
+      description: Indica anche il giorno di partenza se la corsa supera la mezzanotte.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Quale dato era errato?
+      description: Distingui ritardo della corsa, stima alla fermata e passaggio osservato. Indica l’ora di aggiornamento di BusOne se visibile.
+      placeholder: "La corsa mostrava +11 min. Alla partenza ho osservato +2 min…"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versione app e versione orari
+      description: Le trovi in Impostazioni. Aggiungi se Tempo reale era attivo e se eri online.

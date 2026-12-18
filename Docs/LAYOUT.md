@@ -1,3 +1,5 @@
+> **Archivio fino alla 0.4.4** · Per il comportamento attuale consulta la [guida](GUIDA.md), le [novità](../CHANGELOG.md) e le [verifiche](VERIFICA.md).
+
 # UI 0.4.4 — 13 novembre 2026
 
 ## Barra delle fermate
