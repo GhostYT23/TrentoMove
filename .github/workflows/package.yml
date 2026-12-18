@@ -1,0 +1,29 @@
+name: Package iOS
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release against the bundled timetable
+        run: |
+          unzip -q App/Resources/urban-seed.zip -d "$RUNNER_TEMP/gtfs"
+          TRENTO_GTFS_DIR="$RUNNER_TEMP/gtfs" swift test --package-path TransitCore -c release -j 2
+      - name: Build device and Simulator archives
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: bash Scripts/package-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrentoMove
+          path: build/distribution/
+          if-no-files-found: error
+          retention-days: 7
