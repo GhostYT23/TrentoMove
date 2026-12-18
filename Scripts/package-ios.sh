@@ -33,3 +33,5 @@ done
 cd "$dest"
 shasum -a 256 "TrentoMove-$version-unsigned.ipa" "TrentoMove-$version-simulator.zip" > SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
+cd ../..
+python3 Scripts/check_packages.py "$dest"

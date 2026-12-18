@@ -29,8 +29,8 @@ Mantieni una modifica per problema, descrivi come riprodurlo e indica cosa hai v
 ## Pubblicare una versione
 
 1. Aggiorna versione e build in `Scripts/make_project.py`, rigenera il progetto, aggiorna [CHANGELOG.md](CHANGELOG.md) e controlla validità e licenza dell’archivio incluso.
-2. Attendi **Verify iOS and routing** sul commit scelto. **Package iOS** si può provare manualmente da Actions. Un tag nel formato `vX.Y.Z` avvia la stessa procedura con verifica della versione.
-3. Controlla che l’esecuzione punti al commit del tag. Scarica l’artefatto **TrentoMove**, verifica `shasum -a 256 -c SHA256SUMS.txt` e controlla i contenuti dei due archivi. Crea la release GitHub sul tag con entrambi i pacchetti, checksum e note. Specifica che l’IPA richiede una firma.
+2. Attendi **Verify iOS and routing** sul commit scelto. **Package iOS** si può provare manualmente da Actions. Un tag nel formato `vX.Y.Z` avvia la stessa procedura con verifica della versione e prepara una bozza di release con i pacchetti e le impronte SHA-256.
+3. Controlla che l’esecuzione punti al commit del tag. Scarica l’artefatto **TrentoMove**, verifica `shasum -a 256 -c SHA256SUMS.txt` e controlla i contenuti dei due archivi. Completa le note della bozza su GitHub e pubblicala dopo le verifiche. Specifica che l’IPA richiede una firma.
 4. Su un dispositivo di prova controlla avvio, migrazione, permessi, orari offline e una corsa attiva. La distribuzione con TestFlight o App Store richiede un account sviluppatore abilitato, firma e una verifica separata dei requisiti Apple e delle condizioni dei fornitori.
 
 ## Fork e dati esterni
