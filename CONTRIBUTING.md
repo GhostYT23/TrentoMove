@@ -1,5 +1,7 @@
 # Contribuire a Trento Move
 
+Leggi le [regole della comunità](CODE_OF_CONDUCT.md) e consulta i [canali di assistenza](.github/SUPPORT.md).
+
 Per segnalare un problema [cerca fra le issue](https://github.com/GhostYT23/TrentoMove/issues) oppure [scegli un modulo](https://github.com/GhostYT23/TrentoMove/issues/new/choose). Usa una fermata pubblica come esempio e rimuovi i dati personali. Per errori di servizio consulta il gestore. Per le vulnerabilità leggi [SECURITY.md](SECURITY.md).
 
 ## Ambiente e controlli
