@@ -1,9 +1,24 @@
 name: Verify iOS and routing
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check generated project
+        run: |
+          python3 Scripts/make_project.py
+          git diff --exit-code -- TrentoMove.xcodeproj
       - name: Routing tests and simulator build
         run: bash Scripts/verify.sh
+      - name: Start app and verify offline data import
+        run: bash Scripts/smoke-ios.sh

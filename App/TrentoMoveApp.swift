@@ -2,6 +2,12 @@ import SwiftUI
 import SwiftData
 import TransitCore
 
+enum AppInfo {
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+    static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "dev"
+    static let project = URL(string: "https://github.com/GhostYT23/TrentoMove")!
+}
+
 @Model final class SavedPlace {
     @Attribute(.unique) var placeID: String
     var name: String
@@ -35,9 +41,27 @@ import TransitCore
     @Published var mode: SearchMode = .now { didSet { if oldValue != mode { invalidateInputs() } } }
     @Published var date: Date = Date() { didSet { if oldValue != date { invalidateInputs() } } }
     @Published var results: [Journey] = []
-    @Published var maxWalking: Int = 900 { didSet { if oldValue != maxWalking { invalidateInputs() } } }
-    @Published var maxChanges: Int = 2 { didSet { if oldValue != maxChanges { invalidateInputs() } } }
-    @Published var transferBuffer: Int = 120 { didSet { if oldValue != transferBuffer { invalidateInputs() } } }
+    @Published var maxWalking = UserDefaults.standard.object(forKey: "maxWalking") as? Int ?? 900 {
+        didSet {
+            guard maxWalking != oldValue else { return }
+            UserDefaults.standard.set(maxWalking, forKey: "maxWalking")
+            invalidateInputs()
+        }
+    }
+    @Published var maxChanges = UserDefaults.standard.object(forKey: "maxChanges") as? Int ?? 2 {
+        didSet {
+            guard maxChanges != oldValue else { return }
+            UserDefaults.standard.set(maxChanges, forKey: "maxChanges")
+            invalidateInputs()
+        }
+    }
+    @Published var transferBuffer = UserDefaults.standard.object(forKey: "transferBuffer") as? Int ?? 120 {
+        didSet {
+            guard transferBuffer != oldValue else { return }
+            UserDefaults.standard.set(transferBuffer, forKey: "transferBuffer")
+            invalidateInputs()
+        }
+    }
     private let repository = FeedRepository()
     private let planner = JourneyPlanner()
     let location = LocationService()
@@ -47,7 +71,16 @@ import TransitCore
     func start() async {
         guard feed == nil, !loading else { return }
         loading = true; defer { loading = false }
-        do { feed = try await repository.load(); error = nil }
+        do {
+            let local = try await repository.load()
+            feed = local
+            error = nil
+            if !local.covers(Date()) {
+                status = "Aggiorno gli orari fuori validità…"
+                do { feed = try await repository.refresh() }
+                catch { self.error = "Gli orari salvati non coprono oggi. Riprova da Impostazioni quando sei online." }
+            }
+        }
         catch { self.error = error.localizedDescription }
     }
     func refresh() async {

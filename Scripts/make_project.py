@@ -25,6 +25,9 @@ resource_refs=[]; resource_build=[]
 for name,typ in [('urban-seed.zip','archive.zip'),('PrivacyInfo.xcprivacy','text.xml'),('Assets.xcassets','folder.assetcatalog')]:
     resource_refs.append(obj('resource:'+name,'PBXFileReference',lastKnownFileType=typ,path='App/Resources/'+name,sourceTree='<group>'))
     resource_build.append(obj('resourcebuild:'+name,'PBXBuildFile',fileRef=ref('resource:'+name)))
+for name in ['LICENSE', 'Docs/ZIPFoundation-LICENSE.txt']:
+    resource_refs.append(obj('resource:'+name,'PBXFileReference',lastKnownFileType='text',path=name,sourceTree='<group>'))
+    resource_build.append(obj('resourcebuild:'+name,'PBXBuildFile',fileRef=ref('resource:'+name)))
 info = obj('info','PBXFileReference',lastKnownFileType='text.plist.xml',path='App/Info.plist',sourceTree='<group>')
 product = obj('app','PBXFileReference',explicitFileType='wrapper.application',includeInIndex=0,path='TrentoMove.app',sourceTree='BUILT_PRODUCTS_DIR')
 products = obj('products','PBXGroup',children=[product],name='Products',sourceTree='<group>')
@@ -43,7 +46,7 @@ for kind in ['Debug','Release']:
     common={'IPHONEOS_DEPLOYMENT_TARGET':'17.0','SDKROOT':'iphoneos','SWIFT_VERSION':'5.0','CLANG_ENABLE_MODULES':'YES', 'GCC_C_LANGUAGE_STANDARD':'gnu17', 'SWIFT_OPTIMIZATION_LEVEL':'-Onone' if kind=='Debug' else '-O', 'ENABLE_TESTABILITY':'YES' if kind=='Debug' else 'NO','DEBUG_INFORMATION_FORMAT':'dwarf' if kind=='Debug' else 'dwarf-with-dsym'}
     if kind=='Debug': common['SWIFT_ACTIVE_COMPILATION_CONDITIONS']='DEBUG'
     project_configs.append(obj('projconfig:'+kind,'XCBuildConfiguration',buildSettings=common,name=kind))
-    targetsettings={'PRODUCT_BUNDLE_IDENTIFIER':'it.giacomodal­toso.TrentoMove'.replace('\xad',''),'PRODUCT_NAME':'$(TARGET_NAME)','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'YES','INFOPLIST_FILE':'App/Info.plist','TARGETED_DEVICE_FAMILY':'1','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','SUPPORTS_MACCATALYST':'NO','CURRENT_PROJECT_VERSION':'9','MARKETING_VERSION':'0.4.4','ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}
+    targetsettings={'PRODUCT_BUNDLE_IDENTIFIER':'it.giacomodaltoso.TrentoMove','PRODUCT_NAME':'$(TARGET_NAME)','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'YES','INFOPLIST_FILE':'App/Info.plist','TARGETED_DEVICE_FAMILY':'1','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','SUPPORTS_MACCATALYST':'NO','CURRENT_PROJECT_VERSION':'10','MARKETING_VERSION':'0.5.0','ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}
     target_configs.append(obj('targetconfig:'+kind,'XCBuildConfiguration',buildSettings=targetsettings,name=kind))
 pc=obj('projconfigs','XCConfigurationList',buildConfigurations=project_configs,defaultConfigurationIsVisible=0,defaultConfigurationName='Release')
 tc=obj('targetconfigs','XCConfigurationList',buildConfigurations=target_configs,defaultConfigurationIsVisible=0,defaultConfigurationName='Release')

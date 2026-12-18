@@ -3,16 +3,8 @@ import SwiftUI
 import TransitCore
 
 @MainActor final class RealtimeStore: ObservableObject {
-    struct Configuration: Codable, Equatable {
-        var enabled = false
-        var contact = ""
-        var valid: Bool {
-            let parts = contact.split(separator: "@", omittingEmptySubsequences: false)
-            return contact.count <= 200 && parts.count == 2 && !parts[0].isEmpty && parts[1].contains(".") &&
-                contact.unicodeScalars.allSatisfy { $0.value > 32 && $0.value < 127 }
-        }
-    }
-    @Published private(set) var configuration = Configuration()
+    @Published private(set) var configuration: RealtimePreferences
+    private var session = URLSession(configuration: .ephemeral)
     @Published private(set) var snapshot: RealtimeSnapshot?
     @Published private(set) var vehicleSnapshot: VehiclePositionSnapshot?
     @Published private(set) var message: String?
@@ -29,35 +21,63 @@ import TransitCore
     init() {
         file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("TrentoMove/realtime.json")
-        if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(Configuration.self, from: data) {
-            configuration = saved
+        do {
+            configuration = try RealtimePreferences.load(from: file)
+        } catch {
+            configuration = RealtimePreferences(enabled: false)
+            message = "Non riesco a leggere le preferenze. Riattiva gli aggiornamenti per riprovare."
         }
     }
-    func save(_ value: Configuration) throws {
-        guard !value.enabled || value.valid else { throw TransitError.invalid("Inserisci un indirizzo email valido per identificare le richieste a BusOne.") }
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(value).write(to: file, options: .atomic)
-        configuration = value; generation = UUID(); snapshot = nil; vehicleSnapshot = nil; identities = nil; arrivals = ArrivalHistory(); message = nil; lastAttempt = nil
+
+    func setEnabled(_ enabled: Bool) throws {
+        let value = RealtimePreferences(enabled: enabled)
+        try value.save(to: file)
+        configuration = value
+        message = nil
+        resetUpdates()
     }
-    func invalidateFeed() { generation = UUID(); snapshot = nil; vehicleSnapshot = nil; identities = nil; arrivals = ArrivalHistory(); trackedRuns = []; lastAttempt = nil }
+
+    func invalidateFeed() {
+        trackedRuns = []
+        resetUpdates()
+    }
+
+    private func resetUpdates() {
+        session.invalidateAndCancel()
+        session = URLSession(configuration: .ephemeral)
+        generation = UUID()
+        snapshot = nil
+        vehicleSnapshot = nil
+        identities = nil
+        arrivals = ArrivalHistory()
+        if configuration.enabled { message = nil }
+        lastAttempt = nil
+        lastPositionAttempt = nil
+        loading = false
+        refreshingPosition = false
+    }
+
     func refresh(feed: Feed?, force: Bool = false) async {
-        guard configuration.enabled, configuration.valid, !loading,
+        guard let feed, configuration.enabled, !loading,
               (force || (lastAttempt.map({ Date().timeIntervalSince($0) >= 35 }) ?? true)) else { return }
         let token = generation
-        loading = true; lastAttempt = Date(); defer { loading = false }
-        var request = URLRequest(url: URL(string: "https://proxy.busone.app/trentino/gtfs-rt/trip-updates.json")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.setValue("TrentoMove/0.4.4 personal; \(configuration.contact)", forHTTPHeaderField: "X-BusOne-Client")
-        request.setValue("personal", forHTTPHeaderField: "X-BusOne-Use")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        do {
-            if let feed {
-                let mapped = try await catalog.load(local: feed, contact: configuration.contact)
-                guard token == generation, !Task.isCancelled else { return }
-                identities = mapped
+        loading = true
+        lastAttempt = Date()
+        defer {
+            if token == generation {
+                loading = false
+                if Task.isCancelled && snapshot == nil { lastAttempt = nil }
             }
+        }
+        let request = BusOneEndpoint.updates.request(version: AppInfo.version)
+        do {
+            let mapped = try await catalog.load(local: feed, session: session)
+            guard token == generation, !Task.isCancelled else { return }
+            identities = mapped
             lastPositionAttempt = Date()
-            async let positions = loadVehiclePositions(contact: configuration.contact)
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let activeSession = session
+            async let positions = loadVehiclePositions(session: activeSession)
+            let (data, response) = try await session.data(for: request)
             try Task.checkCancellation()
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 throw TransitError.invalid("Realtime non disponibile\((response as? HTTPURLResponse).map { " (HTTP \($0.statusCode))" } ?? "").")
@@ -104,25 +124,22 @@ import TransitCore
     // operational updates. Keep the two refresh intervals independent.
     func refreshPosition(for run: TripOccurrence) async {
         let now = Date()
-        guard configuration.enabled, configuration.valid, !loading, !refreshingPosition,
+        guard configuration.enabled, !loading, !refreshingPosition,
               snapshot != nil, run.departure <= now, now <= run.arrival.addingTimeInterval(7200),
               lastPositionAttempt.map({ now.timeIntervalSince($0) >= 10 }) ?? true else { return }
         let token = generation
         lastPositionAttempt = now
         refreshingPosition = true
-        defer { refreshingPosition = false }
-        guard let latest = await loadVehiclePositions(contact: configuration.contact),
+        defer { if token == generation { refreshingPosition = false } }
+        guard let latest = await loadVehiclePositions(session: session),
               token == generation, !Task.isCancelled, !loading, lastPositionAttempt == now,
               let stamp = latest.timestamp, stamp >= (vehicleSnapshot?.timestamp ?? .distantPast) else { return }
         vehicleSnapshot = latest
     }
-    private func loadVehiclePositions(contact: String) async -> VehiclePositionSnapshot? {
-        var request = URLRequest(url: URL(string: "https://proxy.busone.app/trentino/gtfs-rt/vehicle-positions.json")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        request.setValue("TrentoMove/0.4.4 personal; \(contact)", forHTTPHeaderField: "X-BusOne-Client")
-        request.setValue("personal", forHTTPHeaderField: "X-BusOne-Use")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+    private func loadVehiclePositions(session: URLSession) async -> VehiclePositionSnapshot? {
+        let request = BusOneEndpoint.positions.request(version: AppInfo.version)
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await session.data(for: request)
             try Task.checkCancellation()
             guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 20_000_000 else { return nil }
             return try await Task.detached(priority: .utility) { try VehiclePositionSnapshot(data: data) }.value
@@ -164,32 +181,52 @@ import TransitCore
 struct RealtimeSettingsView: View {
     @EnvironmentObject private var realtime: RealtimeStore
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft = RealtimeStore.Configuration()
     @State private var error: String?
+
+    private var enabled: Binding<Bool> {
+        Binding(get: { realtime.configuration.enabled }, set: { value in
+            do {
+                try realtime.setEnabled(value)
+                error = nil
+                if value { Task { await realtime.refresh(feed: model.feed) } }
+            } catch { self.error = "Impossibile salvare la modifica. Riprova." }
+        })
+    }
+
     var body: some View {
         Form {
-            Section("Aggiornamenti delle corse") {
-                Toggle("Attiva BusOne per uso personale", isOn: $draft.enabled)
-                TextField("Email di contatto", text: $draft.contact).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                Text("BusOne richiede un contatto del client. Attivando il servizio, questa email viene inviata a BusOne con ogni richiesta. Nessun account e nessuna chiave API.").font(.caption).foregroundStyle(.secondary)
-            }
             Section {
-                Text("Le previsioni vengono aggiornate circa ogni 40 secondi. Nel dettaglio di una corsa attiva la posizione stimata si aggiorna circa ogni 10 secondi. Il primo avvio scarica anche il catalogo BusOne per associare correttamente le corse. I dati più vecchi di 5 minuti sono segnalati come non aggiornati.")
-                Text("Il punto luminoso della timeline usa le VehiclePositions BusOne: sono posizioni simulate, indicate come stimate. Non sono un rilevamento GPS. Senza dati recenti o con una corsa non associabile, il punto resta spento.")
-                Text("Gli itinerari e le coincidenze continuano a usare gli orari programmati: controlla gli aggiornamenti prima di partire.")
-                Link("Fonte, condizioni e copertura BusOne", destination: URL(string: "https://proxy.busone.app/trentino/")!)
+                Toggle("Aggiornamenti BusOne", isOn: enabled)
+                if let error { Text(error).foregroundStyle(.orange) }
+                if let message = realtime.message {
+                    Label(message, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
+                }
+                if realtime.configuration.enabled {
+                    if realtime.loading {
+                        ProgressView("Aggiorno le previsioni…")
+                    } else {
+                        if let stamp = realtime.snapshot?.timestamp {
+                            LabeledContent("Ultimo dato", value: stamp.formatted(date: .abbreviated, time: .standard))
+                        }
+                        Button("Aggiorna ora") {
+                            Task { await realtime.refresh(feed: model.feed, force: true) }
+                        }.disabled(model.feed == nil)
+                    }
+                }
+            } footer: {
+                Text("Quando consulti le corse, l’app scarica i dati della rete e abbina le fermate sul dispositivo. BusOne riceve il contatto pubblico del progetto. Non servono email o account.")
+            }
+            Section("Come leggere i dati") {
+                Text("Le previsioni si aggiornano circa ogni 40 secondi. Il primo utilizzo richiede il download del catalogo, anche su rete mobile.")
+                Text("Nella corsa attiva il punto indica una posizione simulata, aggiornata circa ogni 10 secondi. Può sparire se i dati sono vecchi o incerti.")
+                Text("Percorsi e coincidenze usano gli orari programmati. Controlla il dettaglio della corsa prima di partire.")
             }.font(.footnote)
-            if let error { Text(error).foregroundStyle(.orange) }
-            Button("Salva") {
-                draft.contact = draft.contact.trimmingCharacters(in: .whitespacesAndNewlines)
-                do {
-                    try realtime.save(draft)
-                    Task { await realtime.refresh(feed: model.feed) }
-                    dismiss()
-                } catch { self.error = error.localizedDescription }
-            }.disabled(draft.enabled && !draft.valid)
+            Section("Fonti") {
+                Link("BusOne", destination: URL(string: "https://busone.app")!)
+                Link("Condizioni e copertura", destination: URL(string: "https://proxy.busone.app/trentino/")!)
+                Text("Fonte originale Trentino Trasporti S.p.A. · Geometrie derivate © OpenStreetMap contributors.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         }.navigationTitle("Tempo reale").navigationBarTitleDisplayMode(.inline)
-            .onAppear { draft = realtime.configuration }
     }
 }

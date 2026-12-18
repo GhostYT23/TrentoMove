@@ -33,15 +33,15 @@ actor FeedRepository {
     }
     func refresh() async throws -> Feed {
         var request = URLRequest(url: Self.source, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 45)
-        request.setValue("TrentoMove/1.0 (personal iOS transit planner)", forHTTPHeaderField: "User-Agent")
+        request.setValue("TrentoMove/\(AppInfo.version) (iOS)", forHTTPHeaderField: "User-Agent")
         let (file, response) = try await URLSession.shared.download(for: request)
         defer { try? FileManager.default.removeItem(at: file) }
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { throw TransitError.invalid("Download orari non disponibile. Restano validi i dati già salvati.") }
         let size = (try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? 0
         guard size > 0, size < 25_000_000 else { throw TransitError.invalid("Archivio GTFS di dimensione non valida.") }
-        return try install(file)
+        return try install(file, requireCurrent: true)
     }
-    private func install(_ zip: URL) throws -> Feed {
+    private func install(_ zip: URL, requireCurrent: Bool = false) throws -> Feed {
         let fm = FileManager.default, folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: folder) }
@@ -56,6 +56,9 @@ actor FeedRepository {
             guard checksum == entry.checksum else { throw TransitError.invalid("Archivio GTFS corrotto.") }
         }
         let feed = try GTFSImporter.load(directory: folder)
+        if requireCurrent && !feed.covers(Date()) {
+            throw TransitError.invalid("Gli orari scaricati non coprono oggi. Ho mantenuto quelli salvati.")
+        }
         try FeedStore.save(feed, to: database)
         current = feed
         return feed

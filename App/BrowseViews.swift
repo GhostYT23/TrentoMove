@@ -153,6 +153,7 @@ struct SavedView: View {
     private func persist() { do { try context.save() } catch { notice = "Impossibile salvare le modifiche." } }
 }
 struct SettingsView: View {
+    @EnvironmentObject private var realtime: RealtimeStore
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -168,10 +169,12 @@ struct SettingsView: View {
                 }
                 Section("Orari e connessione") {
                     if let feed = model.feed {
-                        LabeledContent("Versione", value: feed.version)
+                        LabeledContent("Versione orari", value: feed.version)
                         LabeledContent("Fermate", value: "\(feed.stops.count)")
                         LabeledContent("Corse nel feed", value: "\(feed.trips.count)")
-                        Text("Validità: \(feed.start) – \(feed.end)").font(.footnote)
+                        if let start = feed.clock.day(feed.start), let end = feed.clock.day(feed.end) {
+                            Text("Dal \(start.formatted(date: .abbreviated, time: .omitted)) al \(end.formatted(date: .abbreviated, time: .omitted))").font(.footnote)
+                        }
                         Text("Importati: \(feed.importedAt.formatted(date: .abbreviated, time: .shortened))").font(.footnote)
                         ForEach(feed.warnings, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
                     }
@@ -181,20 +184,42 @@ struct SettingsView: View {
                     Text("Offline puoi consultare linee e partenze e cercare tra fermate esatte o percorsi pedonali già salvati.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Tempo reale") {
-                    NavigationLink { RealtimeSettingsView() } label: { Label("Configura aggiornamenti BusOne", systemImage: "antenna.radiowaves.left.and.right") }
+                    NavigationLink { RealtimeSettingsView() } label: {
+                        LabeledContent {
+                            Text(realtime.configuration.enabled ? "Attivi" : "Disattivati")
+                        } label: {
+                            Label("Aggiornamenti BusOne", systemImage: "antenna.radiowaves.left.and.right")
+                        }
+                    }
+                    Text("Le previsioni sono facoltative. BusOne riceve il contatto pubblico del progetto e nessun dato sulla tua fermata.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Trento Move") {
+                    LabeledContent("Versione app", value: "\(AppInfo.version) (\(AppInfo.build))")
+                    Link(destination: AppInfo.project.appendingPathComponent("blob/main/Docs/GUIDA.md")) {
+                        Label("Guida e domande frequenti", systemImage: "questionmark.circle")
+                    }
+                    Link(destination: AppInfo.project.appendingPathComponent("issues/new/choose")) {
+                        Label("Segnala un problema o proponi un’idea", systemImage: "bubble.left.and.bubble.right")
+                    }
+                    Link(destination: AppInfo.project.appendingPathComponent("releases/latest")) {
+                        Label("Ultima versione su GitHub", systemImage: "arrow.down.circle")
+                    }
+                    Text("Le segnalazioni sono pubbliche. Oscura indirizzi, posizione e dati personali negli screenshot.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Fonti e trasparenza") {
                     Link("Dati: Trentino trasporti S.p.A.", destination: URL(string: "https://www.trentinotrasporti.it/en/opendata")!)
                     Link("Licenza dati CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                    Link("Previsioni e posizioni stimate di BusOne", destination: URL(string: "https://busone.app")!)
                     Link("Avvisi di servizio", destination: URL(string: "https://www.trentinotrasporti.it/avvisi")!)
                     Text("App indipendente, non ufficiale. Dati GTFS filtrati e indicizzati per il servizio urbano di Trento. Mappe e itinerari a piedi: Apple MapKit. Archivio ZIP: ZIPFoundation (MIT).").font(.caption)
                     Text("La ricerca valuta tutte le fermate entro 1,2 km per estremità, fino a 2 cambi e una finestra di 24 ore. Esclude viaggi oltre 3 ore e attese sproporzionate; mostra fino a tre alternative vicine alla migliore. Ultime corse significa arrivo entro le 23:59 della data scelta. Accessibilità completa non verificata.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Privacy") {
+                    Link("Dati e privacy", destination: AppInfo.project.appendingPathComponent("blob/main/Docs/PRIVACY.md"))
                     Text("Nessun account o analytics. Preferiti e cronologia restano sul dispositivo. Apple riceve le richieste di ricerca luoghi e percorsi pedonali. La posizione viene richiesta soltanto quando tocchi il relativo pulsante. Nessun tracciamento GPS in background.").font(.footnote)
                 }
             }.navigationTitle("Impostazioni").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { model.cancelSearch(); model.results = []; dismiss() } } }
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { dismiss() } } }
         }
     }
 }
